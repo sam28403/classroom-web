@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="856" viewBox="0 0 1240 856" role="img" aria-labelledby="title desc">
+<title id="title">人脸识别考勤系统总体用况图</title>
+<desc id="desc">学生、教师、管理员关联各自用况。CompreFace 参与头像检测和签到识别。</desc>
+<rect width="1240" height="856" fill="white"/>
+<rect x="131" y="122" width="1084" height="707" rx="12" fill="#f8fbfe" stroke="#a3b7c9" stroke-width="2"/>
+<text x="673" y="150" dominant-baseline="central" text-anchor="middle" fill="#172b40" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="26" font-weight="700">人脸识别考勤系统</text>
+<polyline points="312,94 312,104 475,104 475,767" fill="none" stroke="#466580" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="475,215 454,215" fill="none" stroke="#466580" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="475,307 454,307" fill="none" stroke="#466580" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="475,399 454,399" fill="none" stroke="#466580" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="475,491 454,491" fill="none" stroke="#466580" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="475,583 454,583" fill="none" stroke="#466580" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="475,675 454,675" fill="none" stroke="#466580" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="475,767 454,767" fill="none" stroke="#466580" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="656,94 656,104 493,104 493,767" fill="none" stroke="#466580" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="493,215 514,215" fill="none" stroke="#466580" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="493,307 514,307" fill="none" stroke="#466580" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="493,399 514,399" fill="none" stroke="#466580" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="493,491 514,491" fill="none" stroke="#466580" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="493,583 514,583" fill="none" stroke="#466580" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="493,675 514,675" fill="none" stroke="#466580" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="493,767 514,767" fill="none" stroke="#466580" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="1000,94 1000,104 837,104 837,583" fill="none" stroke="#466580" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="837,215 858,215" fill="none" stroke="#466580" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="837,307 858,307" fill="none" stroke="#466580" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="837,399 858,399" fill="none" stroke="#466580" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="837,491 858,491" fill="none" stroke="#466580" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="837,583 858,583" fill="none" stroke="#466580" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="83,524 121,524" fill="none" stroke="#376d67" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="170,491 121,491 121,583 170,583" fill="none" stroke="#376d67" stroke-width="2" stroke-linejoin="round"/>
+<ellipse cx="312" cy="215" rx="142" ry="34" fill="white" stroke="#466580" stroke-width="2"/>
+<text x="312" y="203" dominant-baseline="central" text-anchor="middle" fill="#4b647d" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="15" font-weight="400">UC-01</text>
+<text x="312" y="227" dominant-baseline="central" text-anchor="middle" fill="#172b40" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="20" font-weight="700">Web 注册与双端登录</text>
+<ellipse cx="312" cy="307" rx="142" ry="34" fill="white" stroke="#466580" stroke-width="2"/>
+<text x="312" y="295" dominant-baseline="central" text-anchor="middle" fill="#4b647d" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="15" font-weight="400">UC-02</text>
+<text x="312" y="319" dominant-baseline="central" text-anchor="middle" fill="#172b40" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="20" font-weight="700">申请修改姓名</text>
+<ellipse cx="312" cy="399" rx="142" ry="34" fill="white" stroke="#466580" stroke-width="2"/>
+<text x="312" y="387" dominant-baseline="central" text-anchor="middle" fill="#4b647d" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="15" font-weight="400">UC-03</text>
+<text x="312" y="411" dominant-baseline="central" text-anchor="middle" fill="#172b40" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="20" font-weight="700">查看课程与课次</text>
+<ellipse cx="312" cy="491" rx="142" ry="34" fill="white" stroke="#466580" stroke-width="2"/>
+<text x="312" y="479" dominant-baseline="central" text-anchor="middle" fill="#4b647d" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="15" font-weight="400">UC-02</text>
+<text x="312" y="503" dominant-baseline="central" text-anchor="middle" fill="#172b40" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="20" font-weight="700">提交头像申请</text>
+<ellipse cx="312" cy="583" rx="142" ry="34" fill="white" stroke="#466580" stroke-width="2"/>
+<text x="312" y="571" dominant-baseline="central" text-anchor="middle" fill="#4b647d" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="15" font-weight="400">UC-07</text>
+<text x="312" y="595" dominant-baseline="central" text-anchor="middle" fill="#172b40" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="20" font-weight="700">现场拍照签到</text>
+<ellipse cx="312" cy="675" rx="142" ry="34" fill="white" stroke="#466580" stroke-width="2"/>
+<text x="312" y="663" dominant-baseline="central" text-anchor="middle" fill="#4b647d" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="15" font-weight="400">UC-06</text>
+<text x="312" y="687" dominant-baseline="central" text-anchor="middle" fill="#172b40" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="20" font-weight="700">授权或撤回人脸处理</text>
+<ellipse cx="312" cy="767" rx="142" ry="34" fill="white" stroke="#466580" stroke-width="2"/>
+<text x="312" y="755" dominant-baseline="central" text-anchor="middle" fill="#4b647d" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="15" font-weight="400">UC-09</text>
+<text x="312" y="779" dominant-baseline="central" text-anchor="middle" fill="#172b40" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="20" font-weight="700">查看本人考勤记录</text>
+<ellipse cx="312" cy="20" rx="8" ry="8" fill="white" stroke="#172b40" stroke-width="2"/>
+<polyline points="312,28 312,48" fill="none" stroke="#172b40" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="295,36 329,36" fill="none" stroke="#172b40" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="298,63 312,48 326,63" fill="none" stroke="#172b40" stroke-width="2" stroke-linejoin="round"/>
+<text x="312" y="79" dominant-baseline="central" text-anchor="middle" fill="#172b40" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="19" font-weight="700">学生</text>
+<ellipse cx="656" cy="215" rx="142" ry="34" fill="white" stroke="#466580" stroke-width="2"/>
+<text x="656" y="203" dominant-baseline="central" text-anchor="middle" fill="#4b647d" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="15" font-weight="400">UC-01</text>
+<text x="656" y="227" dominant-baseline="central" text-anchor="middle" fill="#172b40" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="20" font-weight="700">Web 注册与登录</text>
+<ellipse cx="656" cy="307" rx="142" ry="34" fill="white" stroke="#466580" stroke-width="2"/>
+<text x="656" y="295" dominant-baseline="central" text-anchor="middle" fill="#4b647d" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="15" font-weight="400">UC-02</text>
+<text x="656" y="319" dominant-baseline="central" text-anchor="middle" fill="#172b40" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="20" font-weight="700">申请修改姓名</text>
+<ellipse cx="656" cy="399" rx="142" ry="34" fill="white" stroke="#466580" stroke-width="2"/>
+<text x="656" y="387" dominant-baseline="central" text-anchor="middle" fill="#4b647d" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="15" font-weight="400">UC-04</text>
+<text x="656" y="411" dominant-baseline="central" text-anchor="middle" fill="#172b40" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="20" font-weight="700">提交课程变更申请</text>
+<ellipse cx="656" cy="491" rx="142" ry="34" fill="white" stroke="#466580" stroke-width="2"/>
+<text x="656" y="479" dominant-baseline="central" text-anchor="middle" fill="#4b647d" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="15" font-weight="400">UC-04</text>
+<text x="656" y="503" dominant-baseline="central" text-anchor="middle" fill="#172b40" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="20" font-weight="700">维护教学班学生名单</text>
+<ellipse cx="656" cy="583" rx="142" ry="34" fill="white" stroke="#466580" stroke-width="2"/>
+<text x="656" y="571" dominant-baseline="central" text-anchor="middle" fill="#4b647d" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="15" font-weight="400">UC-05</text>
+<text x="656" y="595" dominant-baseline="central" text-anchor="middle" fill="#172b40" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="20" font-weight="700">发起与结束考勤</text>
+<ellipse cx="656" cy="675" rx="142" ry="34" fill="white" stroke="#466580" stroke-width="2"/>
+<text x="656" y="663" dominant-baseline="central" text-anchor="middle" fill="#4b647d" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="15" font-weight="400">UC-08</text>
+<text x="656" y="687" dominant-baseline="central" text-anchor="middle" fill="#172b40" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="20" font-weight="700">人工登记与复核</text>
+<ellipse cx="656" cy="767" rx="142" ry="34" fill="white" stroke="#466580" stroke-width="2"/>
+<text x="656" y="755" dominant-baseline="central" text-anchor="middle" fill="#4b647d" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="15" font-weight="400">UC-09</text>
+<text x="656" y="779" dominant-baseline="central" text-anchor="middle" fill="#172b40" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="20" font-weight="700">查看考勤与导出报表</text>
+<ellipse cx="656" cy="20" rx="8" ry="8" fill="white" stroke="#172b40" stroke-width="2"/>
+<polyline points="656,28 656,48" fill="none" stroke="#172b40" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="639,36 673,36" fill="none" stroke="#172b40" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="642,63 656,48 670,63" fill="none" stroke="#172b40" stroke-width="2" stroke-linejoin="round"/>
+<text x="656" y="79" dominant-baseline="central" text-anchor="middle" fill="#172b40" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="19" font-weight="700">教师</text>
+<ellipse cx="1000" cy="215" rx="142" ry="34" fill="white" stroke="#466580" stroke-width="2"/>
+<text x="1000" y="203" dominant-baseline="central" text-anchor="middle" fill="#4b647d" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="15" font-weight="400">UC-01</text>
+<text x="1000" y="227" dominant-baseline="central" text-anchor="middle" fill="#172b40" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="20" font-weight="700">Web 登录</text>
+<ellipse cx="1000" cy="307" rx="142" ry="34" fill="white" stroke="#466580" stroke-width="2"/>
+<text x="1000" y="295" dominant-baseline="central" text-anchor="middle" fill="#4b647d" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="15" font-weight="400">UC-04</text>
+<text x="1000" y="319" dominant-baseline="central" text-anchor="middle" fill="#172b40" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="20" font-weight="700">直接维护课程与名单</text>
+<ellipse cx="1000" cy="399" rx="142" ry="34" fill="white" stroke="#466580" stroke-width="2"/>
+<text x="1000" y="387" dominant-baseline="central" text-anchor="middle" fill="#4b647d" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="15" font-weight="400">UC-10</text>
+<text x="1000" y="411" dominant-baseline="central" text-anchor="middle" fill="#172b40" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="20" font-weight="700">管理用户与账号状态</text>
+<ellipse cx="1000" cy="491" rx="142" ry="34" fill="white" stroke="#466580" stroke-width="2"/>
+<text x="1000" y="479" dominant-baseline="central" text-anchor="middle" fill="#4b647d" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="15" font-weight="400">UC-11</text>
+<text x="1000" y="503" dominant-baseline="central" text-anchor="middle" fill="#172b40" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="20" font-weight="700">审核业务申请</text>
+<ellipse cx="1000" cy="583" rx="142" ry="34" fill="white" stroke="#466580" stroke-width="2"/>
+<text x="1000" y="571" dominant-baseline="central" text-anchor="middle" fill="#4b647d" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="15" font-weight="400">UC-09</text>
+<text x="1000" y="595" dominant-baseline="central" text-anchor="middle" fill="#172b40" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="20" font-weight="700">查看已结束考勤与导出报告</text>
+<ellipse cx="1000" cy="20" rx="8" ry="8" fill="white" stroke="#172b40" stroke-width="2"/>
+<polyline points="1000,28 1000,48" fill="none" stroke="#172b40" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="983,36 1017,36" fill="none" stroke="#172b40" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="986,63 1000,48 1014,63" fill="none" stroke="#172b40" stroke-width="2" stroke-linejoin="round"/>
+<text x="1000" y="79" dominant-baseline="central" text-anchor="middle" fill="#172b40" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="19" font-weight="700">管理员</text>
+<ellipse cx="66" cy="508" rx="8" ry="8" fill="white" stroke="#172b40" stroke-width="2"/>
+<polyline points="66,516 66,536" fill="none" stroke="#172b40" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="49,524 83,524" fill="none" stroke="#172b40" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="52,551 66,536 80,551" fill="none" stroke="#172b40" stroke-width="2" stroke-linejoin="round"/>
+<text x="66" y="567" dominant-baseline="central" text-anchor="middle" fill="#172b40" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="700">CompreFace</text>
+<text x="66" y="592" dominant-baseline="central" text-anchor="middle" fill="#376d67" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400">外部人脸服务</text>
+</svg>

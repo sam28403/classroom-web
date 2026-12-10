@@ -1,0 +1,318 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1960" height="2520" viewBox="0 0 1960 2520" role="img" aria-labelledby="title desc">
+<title id="title">高校人脸考勤系统 E-R 图</title>
+<desc id="desc">Chen 表示法。矩形表示实体，菱形表示联系，椭圆表示属性。涵盖数据库的 23 张表和 22 条外键。</desc>
+<style>text{font-family:"Microsoft YaHei","Noto Sans CJK SC",sans-serif}.mono{font-family:Consolas,"Liberation Mono","Microsoft YaHei",monospace}</style>
+<rect x="0" y="0" width="1960" height="2520" rx="0" fill="#f0f5f8" stroke="none" stroke-width="1.6"/>
+<rect x="0" y="0" width="1960" height="143" rx="0" fill="#112a3b" stroke="none" stroke-width="1.6"/>
+<text x="50" y="64" text-anchor="start" font-size="42" font-weight="700" fill="#ffffff">高校人脸考勤系统 E-R 图</text>
+<text x="52" y="107" text-anchor="start" font-size="20" font-weight="400" fill="#dce9f0">Chen 表示法　依据本地 SQLite 表结构</text>
+<text x="1908" y="74" text-anchor="end" font-size="23" font-weight="700" fill="#dce9f0">23 张表　　22 条外键</text>
+<rect x="44" y="168" width="1872" height="654" rx="12" fill="#ffffff" stroke="#c9d8e2" stroke-width="1.6"/>
+<text x="70" y="206" text-anchor="start" font-size="24" font-weight="700" fill="#145a66">教务与排课</text>
+<polyline points="200.0,341.0 200.0,409.0 308.0,409.0" fill="none" stroke="#587382" stroke-width="1.7"/>
+<text x="173" y="377" text-anchor="middle" font-size="15" font-weight="700" fill="#284d60" class="mono">1</text>
+<polyline points="520.0,480.0 520.0,409.0 452.0,409.0" fill="none" stroke="#587382" stroke-width="1.7"/>
+<text x="495" y="453" text-anchor="middle" font-size="15" font-weight="700" fill="#284d60" class="mono">0..N</text>
+<polygon points="308,409 380,376 452,409 380,442" fill="#f4f9fb" stroke="#145a66" stroke-width="1.8"/>
+<text x="380" y="415" text-anchor="middle" font-size="17" font-weight="700" fill="#145a66">开设</text>
+<polyline points="600.0,341.0 600.0,377.0" fill="none" stroke="#587382" stroke-width="1.7"/>
+<text x="573" y="364" text-anchor="middle" font-size="15" font-weight="700" fill="#284d60" class="mono">1</text>
+<polyline points="600.0,480.0 600.0,443.0" fill="none" stroke="#587382" stroke-width="1.7"/>
+<text x="573" y="466" text-anchor="middle" font-size="15" font-weight="700" fill="#284d60" class="mono">0..N</text>
+<polygon points="528,410 600,377 672,410 600,443" fill="#f4f9fb" stroke="#145a66" stroke-width="1.8"/>
+<text x="600" y="416" text-anchor="middle" font-size="17" font-weight="700" fill="#145a66">授课</text>
+<polyline points="904.0,313.0 872.0,313.0" fill="none" stroke="#587382" stroke-width="1.7"/>
+<text x="888" y="304" text-anchor="middle" font-size="15" font-weight="700" fill="#284d60" class="mono">1</text>
+<polyline points="696.0,313.0 728.0,313.0" fill="none" stroke="#587382" stroke-width="1.7"/>
+<text x="712" y="304" text-anchor="middle" font-size="15" font-weight="700" fill="#284d60" class="mono">0..1</text>
+<polygon points="728,313 800,280 872,313 800,346" fill="#f4f9fb" stroke="#145a66" stroke-width="1.8"/>
+<text x="800" y="319" text-anchor="middle" font-size="17" font-weight="700" fill="#145a66">关联教师</text>
+<polyline points="1096.0,313.0 1128.0,313.0" fill="none" stroke="#587382" stroke-width="1.7"/>
+<text x="1112" y="304" text-anchor="middle" font-size="15" font-weight="700" fill="#284d60" class="mono">1</text>
+<polyline points="1304.0,313.0 1272.0,313.0" fill="none" stroke="#587382" stroke-width="1.7"/>
+<text x="1288" y="304" text-anchor="middle" font-size="15" font-weight="700" fill="#284d60" class="mono">0..1</text>
+<polygon points="1128,313 1200,280 1272,313 1200,346" fill="#f4f9fb" stroke="#145a66" stroke-width="1.8"/>
+<text x="1200" y="319" text-anchor="middle" font-size="17" font-weight="700" fill="#145a66">关联学生</text>
+<polyline points="1400.0,341.0 1400.0,420.0 1282.0,420.0" fill="none" stroke="#587382" stroke-width="1.7"/>
+<text x="1373" y="377" text-anchor="middle" font-size="15" font-weight="700" fill="#284d60" class="mono">1</text>
+<polyline points="1000.0,480.0 1000.0,420.0 1138.0,420.0" fill="none" stroke="#587382" stroke-width="1.7"/>
+<text x="973" y="455" text-anchor="middle" font-size="15" font-weight="700" fill="#284d60" class="mono">0..N</text>
+<polygon points="1138,420 1210,387 1282,420 1210,453" fill="#f4f9fb" stroke="#145a66" stroke-width="1.8"/>
+<text x="1210" y="426" text-anchor="middle" font-size="17" font-weight="700" fill="#145a66">选课人</text>
+<polyline points="696.0,508.0 728.0,508.0" fill="none" stroke="#587382" stroke-width="1.7"/>
+<text x="712" y="499" text-anchor="middle" font-size="15" font-weight="700" fill="#284d60" class="mono">1</text>
+<polyline points="904.0,508.0 872.0,508.0" fill="none" stroke="#587382" stroke-width="1.7"/>
+<text x="888" y="499" text-anchor="middle" font-size="15" font-weight="700" fill="#284d60" class="mono">0..N</text>
+<polygon points="728,508 800,475 872,508 800,541" fill="#f4f9fb" stroke="#145a66" stroke-width="1.8"/>
+<text x="800" y="514" text-anchor="middle" font-size="17" font-weight="700" fill="#145a66">纳入名单</text>
+<polyline points="504.0,508.0 472.0,508.0" fill="none" stroke="#587382" stroke-width="1.7"/>
+<text x="488" y="499" text-anchor="middle" font-size="15" font-weight="700" fill="#284d60" class="mono">1</text>
+<polyline points="296.0,508.0 328.0,508.0" fill="none" stroke="#587382" stroke-width="1.7"/>
+<text x="312" y="499" text-anchor="middle" font-size="15" font-weight="700" fill="#284d60" class="mono">0..1</text>
+<polygon points="328,508 400,475 472,508 400,541" fill="#f4f9fb" stroke="#145a66" stroke-width="1.8"/>
+<text x="400" y="514" text-anchor="middle" font-size="17" font-weight="700" fill="#145a66">制定计划</text>
+<polyline points="591.9,536.0 545.0,698.0 471.0,698.0" fill="none" stroke="#587382" stroke-width="1.7"/>
+<text x="556" y="571" text-anchor="middle" font-size="15" font-weight="700" fill="#284d60" class="mono">1</text>
+<polyline points="296.0,698.0 327.0,698.0" fill="none" stroke="#587382" stroke-width="1.7"/>
+<text x="312" y="689" text-anchor="middle" font-size="15" font-weight="700" fill="#284d60" class="mono">0..N</text>
+<polygon points="327,698 399,665 471,698 399,731" fill="#f4f9fb" stroke="#145a66" stroke-width="1.8"/>
+<text x="399" y="704" text-anchor="middle" font-size="17" font-weight="700" fill="#145a66">安排场次</text>
+<polyline points="200.0,285.0 200.0,261.0" fill="none" stroke="#78919f" stroke-width="1.4"/>
+<ellipse cx="200" cy="240" rx="58" ry="21" fill="#ffffff" stroke="#145a66" stroke-width="1.4"/>
+<text x="200" y="245" text-anchor="middle" font-size="15" font-weight="400" fill="#145a66" class="mono" text-decoration="underline">id</text>
+<rect x="104" y="285" width="192" height="56" rx="0" fill="#edf5f8" stroke="#145a66" stroke-width="1.6"/>
+<text x="200" y="310" text-anchor="middle" font-size="19" font-weight="700" fill="#173449">课程</text>
+<text x="200" y="330" text-anchor="middle" font-size="14" font-weight="400" fill="#145a66" class="mono">courses</text>
+<polyline points="600.0,285.0 600.0,261.0" fill="none" stroke="#78919f" stroke-width="1.4"/>
+<ellipse cx="600" cy="240" rx="58" ry="21" fill="#ffffff" stroke="#145a66" stroke-width="1.4"/>
+<text x="600" y="245" text-anchor="middle" font-size="15" font-weight="400" fill="#145a66" class="mono" text-decoration="underline">id</text>
+<rect x="504" y="285" width="192" height="56" rx="0" fill="#edf5f8" stroke="#145a66" stroke-width="1.6"/>
+<text x="600" y="310" text-anchor="middle" font-size="19" font-weight="700" fill="#173449">教师档案</text>
+<text x="600" y="330" text-anchor="middle" font-size="14" font-weight="400" fill="#145a66" class="mono">teachers</text>
+<polyline points="974.3,285.0 952.3,260.9" fill="none" stroke="#78919f" stroke-width="1.4"/>
+<ellipse cx="934" cy="241" rx="58" ry="21" fill="#ffffff" stroke="#145a66" stroke-width="1.4"/>
+<text x="934" y="246" text-anchor="middle" font-size="15" font-weight="400" fill="#145a66" class="mono" text-decoration="underline">id</text>
+<polyline points="1026.4,285.0 1049.2,260.9" fill="none" stroke="#78919f" stroke-width="1.4"/>
+<ellipse cx="1068" cy="241" rx="58" ry="21" fill="#ffffff" stroke="#145a66" stroke-width="1.4"/>
+<text x="1068" y="246" text-anchor="middle" font-size="15" font-weight="400" fill="#145a66" class="mono">role</text>
+<rect x="904" y="285" width="192" height="56" rx="0" fill="#edf5f8" stroke="#145a66" stroke-width="1.6"/>
+<text x="1000" y="310" text-anchor="middle" font-size="19" font-weight="700" fill="#173449">用户</text>
+<text x="1000" y="330" text-anchor="middle" font-size="14" font-weight="400" fill="#145a66" class="mono">users</text>
+<polyline points="1400.0,285.0 1400.0,261.0" fill="none" stroke="#78919f" stroke-width="1.4"/>
+<ellipse cx="1400" cy="240" rx="58" ry="21" fill="#ffffff" stroke="#145a66" stroke-width="1.4"/>
+<text x="1400" y="245" text-anchor="middle" font-size="15" font-weight="400" fill="#145a66" class="mono" text-decoration="underline">id</text>
+<rect x="1304" y="285" width="192" height="56" rx="0" fill="#edf5f8" stroke="#145a66" stroke-width="1.6"/>
+<text x="1400" y="310" text-anchor="middle" font-size="19" font-weight="700" fill="#173449">学生档案</text>
+<text x="1400" y="330" text-anchor="middle" font-size="14" font-weight="400" fill="#145a66" class="mono">students</text>
+<polyline points="186.2,536.0 169.3,570.1" fill="none" stroke="#78919f" stroke-width="1.4"/>
+<ellipse cx="159" cy="591" rx="98" ry="21" fill="#ffffff" stroke="#145a66" stroke-width="1.4"/>
+<text x="159" y="596" text-anchor="middle" font-size="15" font-weight="400" fill="#145a66" class="mono" text-decoration="underline">teaching_class_id</text>
+<rect x="104" y="480" width="192" height="56" rx="0" fill="#edf5f8" stroke="#145a66" stroke-width="1.6"/>
+<text x="200" y="505" text-anchor="middle" font-size="19" font-weight="700" fill="#173449">课程计划</text>
+<text x="200" y="525" text-anchor="middle" font-size="14" font-weight="400" fill="#145a66" class="mono">course_plans</text>
+<polyline points="629.0,536.0 665.6,571.3" fill="none" stroke="#78919f" stroke-width="1.4"/>
+<ellipse cx="686" cy="591" rx="58" ry="21" fill="#ffffff" stroke="#145a66" stroke-width="1.4"/>
+<text x="686" y="596" text-anchor="middle" font-size="15" font-weight="400" fill="#145a66" class="mono" text-decoration="underline">id</text>
+<rect x="504" y="480" width="192" height="56" rx="0" fill="#edf5f8" stroke="#145a66" stroke-width="1.6"/>
+<text x="600" y="505" text-anchor="middle" font-size="19" font-weight="700" fill="#173449">教学班</text>
+<text x="600" y="525" text-anchor="middle" font-size="14" font-weight="400" fill="#145a66" class="mono">teaching_classes</text>
+<polyline points="1000.0,536.0 1000.0,570.0" fill="none" stroke="#78919f" stroke-width="1.4"/>
+<ellipse cx="1000" cy="591" rx="58" ry="21" fill="#ffffff" stroke="#145a66" stroke-width="1.4"/>
+<text x="1000" y="596" text-anchor="middle" font-size="15" font-weight="400" fill="#145a66" class="mono" text-decoration="underline">id</text>
+<polyline points="1059.2,536.0 1114.8,562.3" fill="none" stroke="#78919f" stroke-width="1.4"/>
+<ellipse cx="1150" cy="579" rx="58" ry="21" fill="#ffffff" stroke="#145a66" stroke-width="1.4"/>
+<text x="1150" y="584" text-anchor="middle" font-size="15" font-weight="400" fill="#145a66" class="mono">status</text>
+<rect x="904" y="480" width="192" height="56" rx="0" fill="#edf5f8" stroke="#145a66" stroke-width="1.6"/>
+<text x="1000" y="505" text-anchor="middle" font-size="19" font-weight="700" fill="#173449">选课</text>
+<text x="1000" y="525" text-anchor="middle" font-size="14" font-weight="400" fill="#145a66" class="mono">enrollments</text>
+<polyline points="200.0,726.0 200.0,754.0" fill="none" stroke="#78919f" stroke-width="1.4"/>
+<ellipse cx="200" cy="775" rx="58" ry="21" fill="#ffffff" stroke="#145a66" stroke-width="1.4"/>
+<text x="200" y="780" text-anchor="middle" font-size="15" font-weight="400" fill="#145a66" class="mono" text-decoration="underline">id</text>
+<rect x="104" y="670" width="192" height="56" rx="0" fill="#edf5f8" stroke="#145a66" stroke-width="1.6"/>
+<text x="200" y="695" text-anchor="middle" font-size="19" font-weight="700" fill="#173449">上课场次</text>
+<text x="200" y="715" text-anchor="middle" font-size="14" font-weight="400" fill="#145a66" class="mono">course_sessions</text>
+<rect x="44" y="846" width="1872" height="498" rx="12" fill="#ffffff" stroke="#c9d8e2" stroke-width="1.6"/>
+<text x="70" y="884" text-anchor="start" font-size="24" font-weight="700" fill="#285693">人脸与考勤</text>
+<polyline points="296.0,991.0 518.0,991.0" fill="none" stroke="#587382" stroke-width="1.7"/>
+<text x="327" y="982" text-anchor="middle" font-size="15" font-weight="700" fill="#284d60" class="mono">1</text>
+<polyline points="884.0,991.0 662.0,991.0" fill="none" stroke="#587382" stroke-width="1.7"/>
+<text x="853" y="982" text-anchor="middle" font-size="15" font-weight="700" fill="#284d60" class="mono">0..N</text>
+<polygon points="518,991 590,958 662,991 590,1024" fill="#f4f9fb" stroke="#285693" stroke-width="1.8"/>
+<text x="590" y="997" text-anchor="middle" font-size="17" font-weight="700" fill="#285693">获得记录</text>
+<polyline points="1076.0,991.0 1108.0,991.0" fill="none" stroke="#587382" stroke-width="1.7"/>
+<text x="1092" y="982" text-anchor="middle" font-size="15" font-weight="700" fill="#284d60" class="mono">1</text>
+<polyline points="1284.0,991.0 1252.0,991.0" fill="none" stroke="#587382" stroke-width="1.7"/>
+<text x="1268" y="982" text-anchor="middle" font-size="15" font-weight="700" fill="#284d60" class="mono">0..N</text>
+<polygon points="1108,991 1180,958 1252,991 1180,1024" fill="#f4f9fb" stroke="#285693" stroke-width="1.8"/>
+<text x="1180" y="997" text-anchor="middle" font-size="17" font-weight="700" fill="#285693">接受复核</text>
+<polyline points="1674.0,991.0 1647.0,991.0" fill="none" stroke="#587382" stroke-width="1.7"/>
+<text x="1660" y="982" text-anchor="middle" font-size="15" font-weight="700" fill="#284d60" class="mono">1</text>
+<polyline points="1476.0,991.0 1503.0,991.0" fill="none" stroke="#587382" stroke-width="1.7"/>
+<text x="1497" y="978" text-anchor="middle" font-size="15" font-weight="700" fill="#284d60" class="mono">0..N</text>
+<polygon points="1503,991 1575,958 1647,991 1575,1024" fill="#f4f9fb" stroke="#285693" stroke-width="1.8"/>
+<text x="1575" y="997" text-anchor="middle" font-size="17" font-weight="700" fill="#285693">执行复核</text>
+<polyline points="200.0,1019.0 200.0,1067.0" fill="none" stroke="#587382" stroke-width="1.7"/>
+<text x="173" y="1048" text-anchor="middle" font-size="15" font-weight="700" fill="#284d60" class="mono">1</text>
+<polyline points="200.0,1173.0 200.0,1133.0" fill="none" stroke="#587382" stroke-width="1.7"/>
+<text x="173" y="1158" text-anchor="middle" font-size="15" font-weight="700" fill="#284d60" class="mono">0..1</text>
+<polygon points="128,1100 200,1067 272,1100 200,1133" fill="#f4f9fb" stroke="#285693" stroke-width="1.8"/>
+<text x="200" y="1106" text-anchor="middle" font-size="17" font-weight="700" fill="#285693">绑定档案</text>
+<polyline points="221.8,1019.0 285.0,1100.0 348.0,1100.0" fill="none" stroke="#587382" stroke-width="1.7"/>
+<text x="229" y="1057" text-anchor="middle" font-size="15" font-weight="700" fill="#284d60" class="mono">1</text>
+<polyline points="560.0,1173.0 560.0,1100.0 492.0,1100.0" fill="none" stroke="#587382" stroke-width="1.7"/>
+<text x="533" y="1147" text-anchor="middle" font-size="15" font-weight="700" fill="#284d60" class="mono">0..N</text>
+<polygon points="348,1100 420,1067 492,1100 420,1133" fill="#f4f9fb" stroke="#285693" stroke-width="1.8"/>
+<text x="420" y="1106" text-anchor="middle" font-size="17" font-weight="700" fill="#285693">作出授权</text>
+<polyline points="980.0,1173.0 980.0,1133.0" fill="none" stroke="#587382" stroke-width="1.7"/>
+<text x="953" y="1158" text-anchor="middle" font-size="15" font-weight="700" fill="#284d60" class="mono">1</text>
+<polyline points="980.0,1019.0 980.0,1067.0" fill="none" stroke="#587382" stroke-width="1.7"/>
+<text x="953" y="1048" text-anchor="middle" font-size="15" font-weight="700" fill="#284d60" class="mono">0..N</text>
+<polygon points="908,1100 980,1067 1052,1100 980,1133" fill="#f4f9fb" stroke="#285693" stroke-width="1.8"/>
+<text x="980" y="1106" text-anchor="middle" font-size="17" font-weight="700" fill="#285693">产生记录</text>
+<polyline points="1284.0,1201.0 1252.0,1201.0" fill="none" stroke="#587382" stroke-width="1.7"/>
+<text x="1268" y="1192" text-anchor="middle" font-size="15" font-weight="700" fill="#284d60" class="mono">1</text>
+<polyline points="1076.0,1201.0 1108.0,1201.0" fill="none" stroke="#587382" stroke-width="1.7"/>
+<text x="1092" y="1192" text-anchor="middle" font-size="15" font-weight="700" fill="#284d60" class="mono">0..N</text>
+<polygon points="1108,1201 1180,1168 1252,1201 1180,1234" fill="#f4f9fb" stroke="#285693" stroke-width="1.8"/>
+<text x="1180" y="1207" text-anchor="middle" font-size="17" font-weight="700" fill="#285693">所属教学班</text>
+<rect x="104" y="963" width="192" height="56" rx="0" fill="#ffffff" stroke="#285693" stroke-width="1.6" stroke-dasharray="6 4"/>
+<text x="200" y="988" text-anchor="middle" font-size="19" font-weight="700" fill="#173449">学生档案</text>
+<text x="200" y="1008" text-anchor="middle" font-size="14" font-weight="400" fill="#285693" class="mono">students</text>
+<polyline points="952.8,963.0 929.3,938.8" fill="none" stroke="#78919f" stroke-width="1.4"/>
+<ellipse cx="910" cy="919" rx="58" ry="21" fill="#ffffff" stroke="#285693" stroke-width="1.4"/>
+<text x="910" y="924" text-anchor="middle" font-size="15" font-weight="400" fill="#285693" class="mono" text-decoration="underline">id</text>
+<polyline points="1007.2,963.0 1030.7,938.8" fill="none" stroke="#78919f" stroke-width="1.4"/>
+<ellipse cx="1050" cy="919" rx="58" ry="21" fill="#ffffff" stroke="#285693" stroke-width="1.4"/>
+<text x="1050" y="924" text-anchor="middle" font-size="15" font-weight="400" fill="#285693" class="mono">status</text>
+<rect x="884" y="963" width="192" height="56" rx="0" fill="#edf5f8" stroke="#285693" stroke-width="1.6"/>
+<text x="980" y="988" text-anchor="middle" font-size="19" font-weight="700" fill="#173449">考勤记录</text>
+<text x="980" y="1008" text-anchor="middle" font-size="14" font-weight="400" fill="#285693" class="mono">attendance_records</text>
+<polyline points="1380.0,963.0 1380.0,940.0" fill="none" stroke="#78919f" stroke-width="1.4"/>
+<ellipse cx="1380" cy="919" rx="58" ry="21" fill="#ffffff" stroke="#285693" stroke-width="1.4"/>
+<text x="1380" y="924" text-anchor="middle" font-size="15" font-weight="400" fill="#285693" class="mono" text-decoration="underline">id</text>
+<rect x="1284" y="963" width="192" height="56" rx="0" fill="#edf5f8" stroke="#285693" stroke-width="1.6"/>
+<text x="1380" y="988" text-anchor="middle" font-size="19" font-weight="700" fill="#173449">考勤复核记录</text>
+<text x="1380" y="1008" text-anchor="middle" font-size="14" font-weight="400" fill="#285693" class="mono">review_records</text>
+<rect x="1674" y="963" width="192" height="56" rx="0" fill="#ffffff" stroke="#285693" stroke-width="1.6" stroke-dasharray="6 4"/>
+<text x="1770" y="988" text-anchor="middle" font-size="19" font-weight="700" fill="#173449">用户</text>
+<text x="1770" y="1008" text-anchor="middle" font-size="14" font-weight="400" fill="#285693" class="mono">users</text>
+<polyline points="200.0,1229.0 200.0,1264.0" fill="none" stroke="#78919f" stroke-width="1.4"/>
+<ellipse cx="200" cy="1285" rx="58" ry="21" fill="#ffffff" stroke="#285693" stroke-width="1.4"/>
+<text x="200" y="1290" text-anchor="middle" font-size="15" font-weight="400" fill="#285693" class="mono" text-decoration="underline">id</text>
+<rect x="104" y="1173" width="192" height="56" rx="0" fill="#edf5f8" stroke="#285693" stroke-width="1.6"/>
+<text x="200" y="1198" text-anchor="middle" font-size="19" font-weight="700" fill="#173449">人脸档案</text>
+<text x="200" y="1218" text-anchor="middle" font-size="14" font-weight="400" fill="#285693" class="mono">face_profiles</text>
+<polyline points="560.0,1229.0 560.0,1264.0" fill="none" stroke="#78919f" stroke-width="1.4"/>
+<ellipse cx="560" cy="1285" rx="58" ry="21" fill="#ffffff" stroke="#285693" stroke-width="1.4"/>
+<text x="560" y="1290" text-anchor="middle" font-size="15" font-weight="400" fill="#285693" class="mono" text-decoration="underline">id</text>
+<rect x="464" y="1173" width="192" height="56" rx="0" fill="#edf5f8" stroke="#285693" stroke-width="1.6"/>
+<text x="560" y="1198" text-anchor="middle" font-size="19" font-weight="700" fill="#173449">人脸授权记录</text>
+<text x="560" y="1218" text-anchor="middle" font-size="14" font-weight="400" fill="#285693" class="mono">consent_records</text>
+<polyline points="980.0,1229.0 980.0,1264.0" fill="none" stroke="#78919f" stroke-width="1.4"/>
+<ellipse cx="980" cy="1285" rx="58" ry="21" fill="#ffffff" stroke="#285693" stroke-width="1.4"/>
+<text x="980" y="1290" text-anchor="middle" font-size="15" font-weight="400" fill="#285693" class="mono" text-decoration="underline">id</text>
+<rect x="884" y="1173" width="192" height="56" rx="0" fill="#edf5f8" stroke="#285693" stroke-width="1.6"/>
+<text x="980" y="1198" text-anchor="middle" font-size="19" font-weight="700" fill="#173449">考勤任务</text>
+<text x="980" y="1218" text-anchor="middle" font-size="14" font-weight="400" fill="#285693" class="mono">attendance_tasks</text>
+<rect x="1284" y="1173" width="192" height="56" rx="0" fill="#ffffff" stroke="#285693" stroke-width="1.6" stroke-dasharray="6 4"/>
+<text x="1380" y="1198" text-anchor="middle" font-size="19" font-weight="700" fill="#173449">教学班</text>
+<text x="1380" y="1218" text-anchor="middle" font-size="14" font-weight="400" fill="#285693" class="mono">teaching_classes</text>
+<rect x="44" y="1368" width="1872" height="500" rx="12" fill="#ffffff" stroke="#c9d8e2" stroke-width="1.6"/>
+<text x="70" y="1406" text-anchor="start" font-size="24" font-weight="700" fill="#694988">账号与管理</text>
+<polyline points="714.0,1515.5 348.4,1597.2" fill="none" stroke="#587382" stroke-width="1.7"/>
+<text x="684" y="1513" text-anchor="middle" font-size="15" font-weight="700" fill="#284d60" class="mono">1</text>
+<polyline points="200.0,1688.0 200.0,1608.0 228.0,1608.0" fill="none" stroke="#587382" stroke-width="1.7"/>
+<text x="173" y="1662" text-anchor="middle" font-size="15" font-weight="700" fill="#284d60" class="mono">0..N</text>
+<polygon points="228,1608 300,1575 372,1608 300,1641" fill="#f4f9fb" stroke="#694988" stroke-width="1.8"/>
+<text x="300" y="1614" text-anchor="middle" font-size="17" font-weight="700" fill="#694988">提交申请</text>
+<polyline points="757.2,1522.0 628.4,1590.3" fill="none" stroke="#587382" stroke-width="1.7"/>
+<text x="752" y="1555" text-anchor="middle" font-size="15" font-weight="700" fill="#284d60" class="mono">1</text>
+<polyline points="598.7,1688.0 596.5,1640.3" fill="none" stroke="#587382" stroke-width="1.7"/>
+<text x="571" y="1669" text-anchor="middle" font-size="15" font-weight="700" fill="#284d60" class="mono">0..N</text>
+<polygon points="523,1608 595,1575 667,1608 595,1641" fill="#f4f9fb" stroke="#694988" stroke-width="1.8"/>
+<text x="595" y="1614" text-anchor="middle" font-size="17" font-weight="700" fill="#694988">拥有头像</text>
+<polyline points="857.9,1522.0 973.4,1589.5" fill="none" stroke="#587382" stroke-width="1.7"/>
+<text x="873" y="1555" text-anchor="middle" font-size="15" font-weight="700" fill="#284d60" class="mono">1</text>
+<polyline points="1001.3,1688.0 1003.5,1640.3" fill="none" stroke="#587382" stroke-width="1.7"/>
+<text x="975" y="1669" text-anchor="middle" font-size="15" font-weight="700" fill="#284d60" class="mono">0..N</text>
+<polygon points="933,1608 1005,1575 1077,1608 1005,1641" fill="#f4f9fb" stroke="#694988" stroke-width="1.8"/>
+<text x="1005" y="1614" text-anchor="middle" font-size="17" font-weight="700" fill="#694988">接收通知</text>
+<polyline points="906.0,1515.5 1271.6,1597.2" fill="none" stroke="#587382" stroke-width="1.7"/>
+<text x="936" y="1513" text-anchor="middle" font-size="15" font-weight="700" fill="#284d60" class="mono">0..1</text>
+<polyline points="1400.0,1688.0 1400.0,1608.0 1392.0,1608.0" fill="none" stroke="#587382" stroke-width="1.7"/>
+<text x="1373" y="1662" text-anchor="middle" font-size="15" font-weight="700" fill="#284d60" class="mono">0..N</text>
+<polygon points="1248,1608 1320,1575 1392,1608 1320,1641" fill="#f4f9fb" stroke="#694988" stroke-width="1.8"/>
+<text x="1320" y="1614" text-anchor="middle" font-size="17" font-weight="700" fill="#694988">触发审计</text>
+<rect x="714" y="1466" width="192" height="56" rx="0" fill="#ffffff" stroke="#694988" stroke-width="1.6" stroke-dasharray="6 4"/>
+<text x="810" y="1491" text-anchor="middle" font-size="19" font-weight="700" fill="#173449">用户</text>
+<text x="810" y="1511" text-anchor="middle" font-size="14" font-weight="400" fill="#694988" class="mono">users</text>
+<polyline points="200.0,1744.0 200.0,1781.0" fill="none" stroke="#78919f" stroke-width="1.4"/>
+<ellipse cx="200" cy="1802" rx="58" ry="21" fill="#ffffff" stroke="#694988" stroke-width="1.4"/>
+<text x="200" y="1807" text-anchor="middle" font-size="15" font-weight="400" fill="#694988" class="mono" text-decoration="underline">id</text>
+<rect x="104" y="1688" width="192" height="56" rx="0" fill="#edf5f8" stroke="#694988" stroke-width="1.6"/>
+<text x="200" y="1713" text-anchor="middle" font-size="19" font-weight="700" fill="#173449">变更申请</text>
+<text x="200" y="1733" text-anchor="middle" font-size="14" font-weight="400" fill="#694988" class="mono">change_requests</text>
+<polyline points="600.0,1744.0 600.0,1781.0" fill="none" stroke="#78919f" stroke-width="1.4"/>
+<ellipse cx="600" cy="1802" rx="58" ry="21" fill="#ffffff" stroke="#694988" stroke-width="1.4"/>
+<text x="600" y="1807" text-anchor="middle" font-size="15" font-weight="400" fill="#694988" class="mono" text-decoration="underline">id</text>
+<rect x="504" y="1688" width="192" height="56" rx="0" fill="#edf5f8" stroke="#694988" stroke-width="1.6"/>
+<text x="600" y="1713" text-anchor="middle" font-size="19" font-weight="700" fill="#173449">头像图片</text>
+<text x="600" y="1733" text-anchor="middle" font-size="14" font-weight="400" fill="#694988" class="mono">avatar_images</text>
+<polyline points="1000.0,1744.0 1000.0,1781.0" fill="none" stroke="#78919f" stroke-width="1.4"/>
+<ellipse cx="1000" cy="1802" rx="58" ry="21" fill="#ffffff" stroke="#694988" stroke-width="1.4"/>
+<text x="1000" y="1807" text-anchor="middle" font-size="15" font-weight="400" fill="#694988" class="mono" text-decoration="underline">id</text>
+<rect x="904" y="1688" width="192" height="56" rx="0" fill="#edf5f8" stroke="#694988" stroke-width="1.6"/>
+<text x="1000" y="1713" text-anchor="middle" font-size="19" font-weight="700" fill="#173449">通知</text>
+<text x="1000" y="1733" text-anchor="middle" font-size="14" font-weight="400" fill="#694988" class="mono">notifications</text>
+<polyline points="1400.0,1744.0 1400.0,1781.0" fill="none" stroke="#78919f" stroke-width="1.4"/>
+<ellipse cx="1400" cy="1802" rx="58" ry="21" fill="#ffffff" stroke="#694988" stroke-width="1.4"/>
+<text x="1400" y="1807" text-anchor="middle" font-size="15" font-weight="400" fill="#694988" class="mono" text-decoration="underline">id</text>
+<rect x="1304" y="1688" width="192" height="56" rx="0" fill="#edf5f8" stroke="#694988" stroke-width="1.6"/>
+<text x="1400" y="1713" text-anchor="middle" font-size="19" font-weight="700" fill="#173449">审计日志</text>
+<text x="1400" y="1733" text-anchor="middle" font-size="14" font-weight="400" fill="#694988" class="mono">audit_logs</text>
+<polyline points="1770.0,1744.0 1770.0,1781.0" fill="none" stroke="#78919f" stroke-width="1.4"/>
+<ellipse cx="1770" cy="1802" rx="58" ry="21" fill="#ffffff" stroke="#694988" stroke-width="1.4"/>
+<text x="1770" y="1807" text-anchor="middle" font-size="15" font-weight="400" fill="#694988" class="mono" text-decoration="underline">number</text>
+<rect x="1674" y="1688" width="192" height="56" rx="0" fill="#edf5f8" stroke="#694988" stroke-width="1.6"/>
+<text x="1770" y="1713" text-anchor="middle" font-size="19" font-weight="700" fill="#173449">人员编号</text>
+<text x="1770" y="1733" text-anchor="middle" font-size="14" font-weight="400" fill="#694988" class="mono">personnel_numbers</text>
+<rect x="44" y="1892" width="1872" height="490" rx="12" fill="#ffffff" stroke="#c9d8e2" stroke-width="1.6"/>
+<text x="70" y="1930" text-anchor="start" font-size="24" font-weight="700" fill="#7b512c">会话与推送</text>
+<polyline points="516.0,2192.0 428.7,2221.1" fill="none" stroke="#587382" stroke-width="1.7"/>
+<text x="487" y="2193" text-anchor="middle" font-size="15" font-weight="700" fill="#284d60" class="mono">1</text>
+<polyline points="281.8,2271.0 345.8,2249.1" fill="none" stroke="#587382" stroke-width="1.7"/>
+<text x="311" y="2252" text-anchor="middle" font-size="15" font-weight="700" fill="#284d60" class="mono">0..N</text>
+<polygon points="315,2235 387,2202 459,2235 387,2268" fill="#f4f9fb" stroke="#7b512c" stroke-width="1.8"/>
+<text x="387" y="2241" text-anchor="middle" font-size="17" font-weight="700" fill="#7b512c">登记设备</text>
+<polyline points="680.1,2192.0 762.2,2220.7" fill="none" stroke="#587382" stroke-width="1.7"/>
+<text x="709" y="2193" text-anchor="middle" font-size="15" font-weight="700" fill="#284d60" class="mono">1</text>
+<polyline points="913.8,2271.0 845.1,2248.7" fill="none" stroke="#587382" stroke-width="1.7"/>
+<text x="884" y="2252" text-anchor="middle" font-size="15" font-weight="700" fill="#284d60" class="mono">0..N</text>
+<polygon points="731,2235 803,2202 875,2235 803,2268" fill="#f4f9fb" stroke="#7b512c" stroke-width="1.8"/>
+<text x="803" y="2241" text-anchor="middle" font-size="17" font-weight="700" fill="#7b512c">接收推送</text>
+<polyline points="1322.7,2192.0 1244.2,2220.4" fill="none" stroke="#587382" stroke-width="1.7"/>
+<text x="1294" y="2194" text-anchor="middle" font-size="15" font-weight="700" fill="#284d60" class="mono">1</text>
+<polyline points="1089.2,2271.0 1161.3,2248.4" fill="none" stroke="#587382" stroke-width="1.7"/>
+<text x="1119" y="2253" text-anchor="middle" font-size="15" font-weight="700" fill="#284d60" class="mono">0..N</text>
+<polygon points="1132,2235 1204,2202 1276,2235 1204,2268" fill="#f4f9fb" stroke="#7b512c" stroke-width="1.8"/>
+<text x="1204" y="2241" text-anchor="middle" font-size="17" font-weight="700" fill="#7b512c">生成投递</text>
+<polyline points="200.0,2040.0 200.0,2069.0" fill="none" stroke="#78919f" stroke-width="1.4"/>
+<ellipse cx="200" cy="2090" rx="58" ry="21" fill="#ffffff" stroke="#7b512c" stroke-width="1.4"/>
+<text x="200" y="2095" text-anchor="middle" font-size="15" font-weight="400" fill="#7b512c" class="mono" text-decoration="underline">sid</text>
+<rect x="104" y="1984" width="192" height="56" rx="0" fill="#edf5f8" stroke="#7b512c" stroke-width="1.6"/>
+<text x="200" y="2009" text-anchor="middle" font-size="19" font-weight="700" fill="#173449">会话</text>
+<text x="200" y="2029" text-anchor="middle" font-size="14" font-weight="400" fill="#7b512c" class="mono">sessions</text>
+<polyline points="575.0,2040.0 575.0,2069.0" fill="none" stroke="#78919f" stroke-width="1.4"/>
+<ellipse cx="575" cy="2090" rx="58" ry="21" fill="#ffffff" stroke="#7b512c" stroke-width="1.4"/>
+<text x="575" y="2095" text-anchor="middle" font-size="15" font-weight="400" fill="#7b512c" class="mono" text-decoration="underline">sid</text>
+<rect x="479" y="1984" width="192" height="56" rx="0" fill="#edf5f8" stroke="#7b512c" stroke-width="1.6"/>
+<text x="575" y="2009" text-anchor="middle" font-size="19" font-weight="700" fill="#173449">已撤销会话</text>
+<text x="575" y="2029" text-anchor="middle" font-size="14" font-weight="400" fill="#7b512c" class="mono">revoked_sessions</text>
+<polyline points="950.0,2040.0 950.0,2069.0" fill="none" stroke="#78919f" stroke-width="1.4"/>
+<ellipse cx="950" cy="2090" rx="63" ry="21" fill="#ffffff" stroke="#7b512c" stroke-width="1.4"/>
+<text x="950" y="2095" text-anchor="middle" font-size="15" font-weight="400" fill="#7b512c" class="mono" text-decoration="underline">session_id</text>
+<rect x="854" y="1984" width="192" height="56" rx="0" fill="#edf5f8" stroke="#7b512c" stroke-width="1.6"/>
+<text x="950" y="2009" text-anchor="middle" font-size="19" font-weight="700" fill="#173449">验证码</text>
+<text x="950" y="2029" text-anchor="middle" font-size="14" font-weight="400" fill="#7b512c" class="mono">captchas</text>
+<rect x="504" y="2136" width="192" height="56" rx="0" fill="#ffffff" stroke="#7b512c" stroke-width="1.6" stroke-dasharray="6 4"/>
+<text x="600" y="2161" text-anchor="middle" font-size="19" font-weight="700" fill="#173449">用户</text>
+<text x="600" y="2181" text-anchor="middle" font-size="14" font-weight="400" fill="#7b512c" class="mono">users</text>
+<rect x="1304" y="2136" width="192" height="56" rx="0" fill="#ffffff" stroke="#7b512c" stroke-width="1.6" stroke-dasharray="6 4"/>
+<text x="1400" y="2161" text-anchor="middle" font-size="19" font-weight="700" fill="#173449">考勤任务</text>
+<text x="1400" y="2181" text-anchor="middle" font-size="14" font-weight="400" fill="#7b512c" class="mono">attendance_tasks</text>
+<polyline points="296.0,2307.5 312.7,2309.0" fill="none" stroke="#78919f" stroke-width="1.4"/>
+<ellipse cx="369" cy="2314" rx="58" ry="21" fill="#ffffff" stroke="#7b512c" stroke-width="1.4"/>
+<text x="369" y="2319" text-anchor="middle" font-size="15" font-weight="400" fill="#7b512c" class="mono" text-decoration="underline">id</text>
+<rect x="104" y="2271" width="192" height="56" rx="0" fill="#edf5f8" stroke="#7b512c" stroke-width="1.6"/>
+<text x="200" y="2296" text-anchor="middle" font-size="19" font-weight="700" fill="#173449">推送设备</text>
+<text x="200" y="2316" text-anchor="middle" font-size="14" font-weight="400" fill="#7b512c" class="mono">push_devices</text>
+<polyline points="1096.0,2307.3 1116.6,2309.1" fill="none" stroke="#78919f" stroke-width="1.4"/>
+<ellipse cx="1173" cy="2314" rx="58" ry="21" fill="#ffffff" stroke="#7b512c" stroke-width="1.4"/>
+<text x="1173" y="2319" text-anchor="middle" font-size="15" font-weight="400" fill="#7b512c" class="mono" text-decoration="underline">id</text>
+<rect x="904" y="2271" width="192" height="56" rx="0" fill="#edf5f8" stroke="#7b512c" stroke-width="1.6"/>
+<text x="1000" y="2296" text-anchor="middle" font-size="19" font-weight="700" fill="#173449">推送投递</text>
+<text x="1000" y="2316" text-anchor="middle" font-size="14" font-weight="400" fill="#7b512c" class="mono">push_deliveries</text>
+<rect x="44" y="2405" width="1872" height="90" rx="10" fill="#e1edf3" stroke="#c9d8e2" stroke-width="1.6"/>
+<text x="67" y="2439" text-anchor="start" font-size="18" font-weight="400" fill="#173449">矩形表示实体，菱形表示联系，椭圆表示属性，下划线表示主键。虚线矩形引用其他分区的同一实体。</text>
+<text x="67" y="2471" text-anchor="start" font-size="18" font-weight="400" fill="#173449">联系以数据库声明的外键为准。用户角色由 role 保存。新增考勤记录使用当时有效的选课关系，退课后保留历史记录。</text>
+</svg>

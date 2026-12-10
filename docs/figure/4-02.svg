@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="1090" viewBox="0 0 1440 1090" role="img" aria-labelledby="title">
+<title id="title">课程创建与变更审批活动图</title>
+<defs><marker id="arrow" viewBox="0 0 10 8" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L10 4 L0 8 Z" fill="#273141"/></marker></defs>
+<rect width="1440" height="1090" fill="white"/>
+<rect x="20" y="16" width="1400" height="1058" rx="0" fill="white" stroke="#171717" stroke-width="3"/>
+<polyline points="20,62 1420,62" fill="none" stroke="#171717" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="20,112 1420,112" fill="none" stroke="#171717" stroke-width="2" stroke-linejoin="round"/>
+<text x="720" y="39" text-anchor="middle" dominant-baseline="central" fill="#171717" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="27" font-weight="700">图 2  课程创建与变更审批活动图（AD-02）</text>
+<text x="195.0" y="86" text-anchor="middle" dominant-baseline="central" fill="#171717" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="23" font-weight="700">教师（Web）</text>
+<polyline points="370.0,62 370.0,1074" fill="none" stroke="#171717" stroke-width="2" stroke-linejoin="round"/>
+<text x="545.0" y="86" text-anchor="middle" dominant-baseline="central" fill="#171717" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="23" font-weight="700">业务后端（Express）</text>
+<polyline points="720.0,62 720.0,1074" fill="none" stroke="#171717" stroke-width="2" stroke-linejoin="round"/>
+<text x="895.0" y="86" text-anchor="middle" dominant-baseline="central" fill="#171717" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="23" font-weight="700">管理员（Web）</text>
+<polyline points="1070.0,62 1070.0,1074" fill="none" stroke="#171717" stroke-width="2" stroke-linejoin="round"/>
+<text x="1245.0" y="86" text-anchor="middle" dominant-baseline="central" fill="#171717" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="23" font-weight="700">学生（Web）</text>
+<polyline points="195,156 195,178" fill="none" stroke="#273141" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<polyline points="352.0,209 408.0,209" fill="none" stroke="#273141" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<polyline points="545,240 545,286" fill="none" stroke="#273141" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<polyline points="523,303 318.0,303" fill="none" stroke="#273141" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<polyline points="72.0,303 32,303 32,162 195,162 195,178" fill="none" stroke="#273141" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<polyline points="545,320 545,366" fill="none" stroke="#273141" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<polyline points="682.0,397 758.0,397" fill="none" stroke="#273141" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<polyline points="895,428 895,467" fill="none" stroke="#273141" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<polyline points="873,484 668.0,484" fill="none" stroke="#273141" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<polyline points="422.0,484 208,484" fill="none" stroke="#273141" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<polyline points="895,501 895,599 706.0,599" fill="none" stroke="#273141" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<polyline points="545,630 545,671" fill="none" stroke="#273141" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<polyline points="567,688 758.0,688" fill="none" stroke="#273141" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<polyline points="895,719 895,763" fill="none" stroke="#273141" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<polyline points="545,705 545,758" fill="none" stroke="#273141" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<polyline points="545,820 545,867" fill="none" stroke="#273141" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<polyline points="545,929 545,989" fill="none" stroke="#273141" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<polyline points="1245,819 1245,867" fill="none" stroke="#273141" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<polyline points="1245,929 1245,989" fill="none" stroke="#273141" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<circle cx="195" cy="145" r="11" fill="#171717" stroke="#171717" stroke-width="2"/>
+<rect x="38.0" y="178" width="314.0" height="62" rx="11" fill="white" stroke="#171717" stroke-width="2"/>
+<text x="195" y="197.5" text-anchor="middle" dominant-baseline="central" fill="#171717" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="19" font-weight="400">提交课程变更</text>
+<text x="195" y="220.5" text-anchor="middle" dominant-baseline="central" fill="#171717" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="19" font-weight="400">新建、整体调课、单次调课或取消</text>
+<rect x="408.0" y="178" width="274.0" height="62" rx="11" fill="white" stroke="#171717" stroke-width="2"/>
+<text x="545" y="197.5" text-anchor="middle" dominant-baseline="central" fill="#171717" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="19" font-weight="400">校验提交资料及适用的</text>
+<text x="545" y="220.5" text-anchor="middle" dominant-baseline="central" fill="#171717" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="19" font-weight="400">教学班状态、归属与日期</text>
+<polygon points="545,286 567,303 545,320 523,303" fill="white" stroke="#171717" stroke-width="2"/>
+<rect x="72.0" y="272" width="246.0" height="62" rx="11" fill="white" stroke="#171717" stroke-width="2"/>
+<text x="195" y="303.0" text-anchor="middle" dominant-baseline="central" fill="#171717" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="19" font-weight="400">查看提示并修正</text>
+<rect x="408.0" y="366" width="274.0" height="62" rx="11" fill="white" stroke="#171717" stroke-width="2"/>
+<text x="545" y="385.5" text-anchor="middle" dominant-baseline="central" fill="#171717" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="19" font-weight="400">创建待审核申请</text>
+<text x="545" y="408.5" text-anchor="middle" dominant-baseline="central" fill="#171717" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="19" font-weight="400">原课表在批准前继续有效</text>
+<rect x="758.0" y="366" width="274.0" height="62" rx="11" fill="white" stroke="#171717" stroke-width="2"/>
+<text x="895" y="397.0" text-anchor="middle" dominant-baseline="central" fill="#171717" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="19" font-weight="400">查看申请并填写审核说明</text>
+<polygon points="895,467 917,484 895,501 873,484" fill="white" stroke="#171717" stroke-width="2"/>
+<rect x="422.0" y="453" width="246.0" height="62" rx="11" fill="white" stroke="#171717" stroke-width="2"/>
+<text x="545" y="484.0" text-anchor="middle" dominant-baseline="central" fill="#171717" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="19" font-weight="400">保存拒绝结果与原因</text>
+<rect x="384.0" y="568" width="322.0" height="62" rx="11" fill="white" stroke="#171717" stroke-width="2"/>
+<text x="545" y="587.5" text-anchor="middle" dominant-baseline="central" fill="#171717" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="19" font-weight="400">在事务内复验并执行变更</text>
+<text x="545" y="610.5" text-anchor="middle" dominant-baseline="central" fill="#171717" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="19" font-weight="400">排课时检查同一教师的时间冲突</text>
+<polygon points="545,671 567,688 545,705 523,688" fill="white" stroke="#171717" stroke-width="2"/>
+<rect x="758.0" y="657" width="274.0" height="62" rx="11" fill="white" stroke="#171717" stroke-width="2"/>
+<text x="895" y="676.5" text-anchor="middle" dominant-baseline="central" fill="#171717" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="19" font-weight="400">收到执行失败提示</text>
+<text x="895" y="699.5" text-anchor="middle" dominant-baseline="central" fill="#171717" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="19" font-weight="400">申请保留待审核</text>
+<rect x="408.0" y="758" width="274.0" height="62" rx="11" fill="white" stroke="#171717" stroke-width="2"/>
+<text x="545" y="777.5" text-anchor="middle" dominant-baseline="central" fill="#171717" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="19" font-weight="400">保存批准结果</text>
+<text x="545" y="800.5" text-anchor="middle" dominant-baseline="central" fill="#171717" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="19" font-weight="400">调课或取消时写入站内通知</text>
+<rect x="1108.0" y="867" width="274.0" height="62" rx="11" fill="white" stroke="#171717" stroke-width="2"/>
+<text x="1245" y="886.5" text-anchor="middle" dominant-baseline="central" fill="#171717" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="19" font-weight="400">查看课程变更通知</text>
+<text x="1245" y="909.5" text-anchor="middle" dominant-baseline="central" fill="#171717" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="19" font-weight="400">可手动关闭</text>
+<rect x="408.0" y="867" width="274.0" height="62" rx="11" fill="white" stroke="#171717" stroke-width="2"/>
+<text x="545" y="898.0" text-anchor="middle" dominant-baseline="central" fill="#171717" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="19" font-weight="400">提交审批事务</text>
+<circle cx="545" cy="1002" r="13" fill="white" stroke="#171717" stroke-width="2"/>
+<circle cx="545" cy="1002" r="9" fill="#171717" stroke="#171717" stroke-width="2"/>
+<circle cx="195" cy="484" r="13" fill="white" stroke="#171717" stroke-width="2"/>
+<circle cx="195" cy="484" r="9" fill="#171717" stroke="#171717" stroke-width="2"/>
+<circle cx="895" cy="776" r="13" fill="white" stroke="#171717" stroke-width="2"/>
+<circle cx="895" cy="776" r="9" fill="#171717" stroke="#171717" stroke-width="2"/>
+<circle cx="1245" cy="808" r="11" fill="#171717" stroke="#171717" stroke-width="2"/>
+<circle cx="1245" cy="1002" r="13" fill="white" stroke="#171717" stroke-width="2"/>
+<circle cx="1245" cy="1002" r="9" fill="#171717" stroke="#171717" stroke-width="2"/>
+<rect x="324.5" y="274.5" width="87" height="21" fill="white"/>
+<text x="368" y="285" text-anchor="middle" dominant-baseline="central" fill="#171717" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400">[校验失败]</text>
+<rect x="579.5" y="333.5" width="53" height="21" fill="white"/>
+<text x="606" y="344" text-anchor="middle" dominant-baseline="central" fill="#171717" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400">[通过]</text>
+<rect x="697.5" y="455.5" width="53" height="21" fill="white"/>
+<text x="724" y="466" text-anchor="middle" dominant-baseline="central" fill="#171717" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400">[拒绝]</text>
+<rect x="868.5" y="536.5" width="53" height="21" fill="white"/>
+<text x="895" y="547" text-anchor="middle" dominant-baseline="central" fill="#171717" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400">[批准]</text>
+<rect x="609.5" y="655.5" width="87" height="21" fill="white"/>
+<text x="653" y="666" text-anchor="middle" dominant-baseline="central" fill="#171717" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400">[执行失败]</text>
+<rect x="577.5" y="724.5" width="53" height="21" fill="white"/>
+<text x="604" y="735" text-anchor="middle" dominant-baseline="central" fill="#171717" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400">[成功]</text>
+<rect x="1176.0" y="835.5" width="138" height="21" fill="white"/>
+<text x="1245" y="846" text-anchor="middle" dominant-baseline="central" fill="#171717" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400">[站内通知已生成]</text>
+</svg>
