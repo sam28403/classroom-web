@@ -1,17 +1,16 @@
 import { Router } from 'express'
 import { randomUUID } from 'node:crypto'
 import db from './db/db.js'
-import { authenticate, roles, ownedClass, id, string, fail, audit, now } from './http.js'
+import { authenticate, permit, ownedClass, id, string, fail, audit, now } from './http.js'
 import { submitRequest, notifyClass } from './requests.js'
 import { archiveTeachingClass } from './classroom-lifecycle.js'
 import { generateSessions } from '../shared/schedule.js'
 
 export const scheduling = Router()
 scheduling.use(authenticate)
-const teacher = roles('teacher', 'admin')
 export const scheduleActions = {}
 function action(kind, handler) { scheduleActions[kind] = handler; return handler }
-scheduling.post('/scheduled-courses/:id/cancel', teacher, action('course_cancel', async (req, res) => {
+scheduling.post('/scheduled-courses/:id/cancel', permit('courses.archive'), action('course_cancel', async (req, res) => {
   const reason = string(req.body.reason, '取消原因', 500)
   const result = await db.transaction(async () => {
     const c = await ownedClass(req, req.params.id)
@@ -48,15 +47,15 @@ async function saveSessions(classId, sessions, teacherId, excludeId) {
     ])
   }
 }
-scheduling.get('/schedule', async (req, res) => {
+scheduling.get('/schedule', permit('courses.read'), async (req, res) => {
   let filter = '', params = []
-  if (req.user.role === 'teacher') { filter = ' WHERE t.user_id=?'; params = [req.user.id] }
+  if (req.user.role === 'teacher') { filter = ' WHERE t.id=? AND c.detached=0'; params = [req.user.id] }
   if (req.user.role === 'student') { filter = " WHERE EXISTS (SELECT 1 FROM enrollments e JOIN students st ON st.id=e.student_id WHERE e.teaching_class_id=c.id AND e.status='active' AND st.user_id=?)"; params = [req.user.id] }
-  const classes = await db.all(`SELECT c.*,co.course_name,t.name AS teacher_name,p.english_name,p.schedule FROM teaching_classes c JOIN courses co ON co.id=c.course_id JOIN teachers t ON t.id=c.teacher_id LEFT JOIN course_plans p ON p.teaching_class_id=c.id${filter} ORDER BY c.id DESC`, params)
-  const sessions = await db.all(`SELECT s.* FROM course_sessions s JOIN teaching_classes c ON c.id=s.teaching_class_id JOIN teachers t ON t.id=c.teacher_id${filter} ORDER BY s.start_at`, params)
+  const classes = await db.all(`SELECT c.*,co.course_name,t.name AS teacher_name,p.english_name,p.schedule FROM teaching_classes c JOIN courses co ON co.id=c.course_id JOIN users t ON t.id=c.teacher_id LEFT JOIN course_plans p ON p.teaching_class_id=c.id${filter} ORDER BY c.id DESC`, params)
+  const sessions = await db.all(`SELECT s.* FROM course_sessions s JOIN teaching_classes c ON c.id=s.teaching_class_id JOIN users t ON t.id=c.teacher_id${filter} ORDER BY s.start_at`, params)
   res.json({ classes: classes.map((c) => ({ ...c, schedule: c.schedule ? JSON.parse(c.schedule) : null })), sessions })
 })
-scheduling.post('/scheduled-courses/:id/students', teacher, async (req, res) => {
+scheduling.post('/scheduled-courses/:id/students', permit('members.add'), async (req, res) => {
   const c = await ownedClass(req, req.params.id)
   if (c.status !== 'active') fail(409, '教学班已归档')
   const number = string(req.body.student_no, '学号', 64)
@@ -72,7 +71,8 @@ scheduling.post('/scheduled-courses/:id/students', teacher, async (req, res) => 
   })
   res.status(201).json({ success: true })
 })
-scheduling.post('/scheduled-courses', roles('teacher'), action('course_create', async (req, res) => {
+scheduling.post('/scheduled-courses', permit('courses.create'), action('course_create', async (req, res) => {
+  if (req.user.role === 'admin') fail(403, '需要授课账号')
   const data = validated(req.body)
   if (req.user.role === 'teacher' && !req.approved) return res.status(202).json(await submitRequest(req, 'course_create', 0, req.body))
   const result = await db.transaction(async () => {
@@ -87,7 +87,7 @@ scheduling.post('/scheduled-courses', roles('teacher'), action('course_create', 
   })
   res.status(201).json({ id: result })
 }))
-scheduling.put('/scheduled-courses/:id', teacher, action('course_update', async (req, res) => {
+scheduling.put('/scheduled-courses/:id', permit('courses.edit'), action('course_update', async (req, res) => {
   const data = validated(req.body)
   const reason = string(req.body.reason, '调课原因', 500)
   const result = await db.transaction(async () => {
@@ -121,7 +121,7 @@ scheduling.put('/scheduled-courses/:id', teacher, action('course_update', async 
   })
   res.status(result?.requiresApproval ? 202 : 200).json(result || { success: true })
 }))
-scheduling.patch('/course-sessions/:id', teacher, action('session_update', async (req, res) => {
+scheduling.patch('/course-sessions/:id', permit('courses.edit'), action('session_update', async (req, res) => {
   let sessions
   try { sessions = generateSessions({ ...req.body, repeat: 'once' }) } catch (error) { fail(400, error.message) }
   const reason = string(req.body.reason, '调课原因', 500)

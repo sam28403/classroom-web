@@ -75,7 +75,7 @@ test('teachers find students by partial number or name and cannot query disabled
 test('historical cross-role duplicates are flagged and only conflicted numbers can be corrected', async () => {
   const studentUser = await createUser('legacy_student', 'Password123', 'student')
   const teacherUser = await createUser('legacy_teacher', 'Password123', 'teacher')
-  await db.run('UPDATE teachers SET teacher_no=? WHERE user_id=?', ['legacy_student', teacherUser])
+  await db.run('UPDATE users SET teacher_no=? WHERE id=?', ['legacy_student', teacherUser])
   const student = (await admin.request('/students')).items.find(p => p.user_id === studentUser)
   const teacher = (await admin.request('/teachers')).items.find(p => p.user_id === teacherUser)
   assert.equal(student.number_conflict, 1)

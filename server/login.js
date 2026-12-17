@@ -39,13 +39,13 @@ export async function login(req, username, password, platform = 'web') {
     valid = actual.length === expected.length && timingSafeEqual(actual, expected)
   } else if (user) valid = await bcrypt.compare(password, user.password_hash)
   if (!valid || !user) fail(401, '账号或密码错误')
-  if (platform === 'android' && user.role !== 'student') {
+  if (platform === 'android' && !await db.get("SELECT code FROM group_permissions WHERE group_id=? AND code='personal.checkin'", [user.group_id])) {
     fail(403, '当前客户端仅支持学生登录，请使用学生账号。', 'ANDROID_STUDENT_ONLY')
   }
 
   return db.transaction(async () => {
     const current = await allowedUser(user.id)
-    if (current.password_hash !== user.password_hash) fail(401, '账号或密码错误')
+    if (current.group_id !== user.group_id || current.password_hash !== user.password_hash) fail(401, '账号或密码错误')
     if (legacy) {
       const hash = await bcrypt.hash(password, 12)
       await db.run('UPDATE users SET password_hash=? WHERE id=?', [hash, user.id])

@@ -2,6 +2,7 @@
 import { computed, ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
+import { user } from '@/auth.js'
 import api from '@/api.js'
 import { dateKey, formatTime } from '@/dashboard.js'
 const props = defineProps({ admin: Boolean, requests: { type: Array, default: null }, title: String })
@@ -71,7 +72,7 @@ defineExpose({ load })
       <el-table-column label="操作" min-width="200">
         <template #default="{ row }">
           <el-button link @click="selected = row">查看详情</el-button>
-          <template v-if="admin && row.status === 'pending'">
+          <template v-if="admin && row.user_id !== user.id && row.status === 'pending'">
             <el-button
               v-if="row.kind === 'password_reset'"
               link type="primary"

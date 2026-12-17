@@ -12,7 +12,8 @@ import CourseDetails from '@/components/CourseDetails.vue'
 import AttendancePanel from '@/components/AttendancePanel.vue'
 import AccountSettings from '@/components/AccountSettings.vue'
 import StudentEnrollmentDialog from '@/components/StudentEnrollmentDialog.vue'
-import { user } from '@/auth.js'
+import GroupManagement from '@/components/GroupManagement.vue'
+import { can, user, loadUser } from '@/auth.js'
 import api from '@/api.js'
 import { courseClassLabel, dateKey, formatDate, formatTime, roleNames, statusNames } from '@/dashboard.js'
 
@@ -25,7 +26,23 @@ const launch = ref(false), launchClass = ref(null), duration = ref(15), lateMinu
 const clock = ref(Date.now()), timer = setInterval(() => { clock.value = Date.now() }, 30000)
 onUnmounted(() => { clearInterval(timer); clearInterval(attendanceTimer); version++ })
 const role = computed(() => user.value?.role)
-const menus = computed(() => [{ id: '', label: '控制面板', symbol: '▦' }, ...(role.value === 'admin' ? [{ id: 'users', label: '用户管理', symbol: '♙' }] : []), { id: 'courses', label: role.value === 'admin' ? '课程管理' : '课程列表', symbol: '▤' }, { id: 'attendance', label: '考勤记录', symbol: '◷' }, { id: 'requests', label: role.value === 'admin' ? '申请审核' : '我的申请', symbol: '✓' }, { id: 'settings', label: '设置', symbol: '⚙' }])
+const groupPanel = ref(null)
+const reviewer = computed(() => user.value?.permissions?.some(code => code.startsWith('review.')))
+const accessKey = computed(() => JSON.stringify([user.value?.id, user.value?.group_id, user.value?.permissions]))
+const menus = computed(() => {
+  const items = [{ id: '', label: '控制面板', symbol: '▦' }]
+  if (can('users.read')) items.push({ id: 'users', label: '用户管理', symbol: '♙' })
+  if (role.value === 'admin') items.push({ id: 'groups', label: '权限管理', symbol: '⚿' })
+  if (can('courses.read')) items.push({ id: 'courses', label: role.value === 'admin' ? '课程管理' : '课程列表', symbol: '▤' })
+  if (can('attendance.read') || can('personal.records')) items.push({ id: 'attendance', label: '考勤记录', symbol: '◷' })
+  if (reviewer.value || can('personal.requests')) {
+    items.push({ id: 'requests', label: reviewer.value ? '申请审核' : '我的申请', symbol: '✓' })
+  }
+  if (can('personal.password') || can('personal.avatar') || can('personal.name')) {
+    items.push({ id: 'settings', label: '设置', symbol: '⚙' })
+  }
+  return items
+})
 const section = computed(() => String(route.params.section || ''))
 const pageTitle = computed(() => menus.value.find((m) => m.id === section.value)?.label)
 const navigate = (id = '') => router.push('/dashboard' + (id ? `/${id}` : ''))
@@ -60,21 +77,36 @@ async function refresh() {
   if (!user.value) return
   loading.value = true; error.value = ''
   try {
-    const result = await Promise.all([api('/schedule'), ...(role.value === 'admin' ? [api('/users'), api('/audit-logs?limit=8'), api('/requests')] : role.value === 'teacher' ? [api('/attendance-tasks')] : [api('/attendance/me'), api('/attendance-tasks/available')])])
+    const [schedule, accounts, log, applications, attendance, personal, available] = await Promise.all([
+      can('courses.read') && api('/schedule'),
+      can('users.read') && api('/users'),
+      role.value === 'admin' && api('/audit-logs?limit=8'),
+      reviewer.value && api('/requests'),
+      can('attendance.read') && role.value !== 'admin' && api('/attendance-tasks'),
+      can('personal.records') && api('/attendance/me'),
+      can('personal.checkin') && api('/attendance-tasks/available'),
+    ])
     if (request !== version) return
-    classes.value = result[0].classes; sessions.value = result[0].sessions
+    classes.value = schedule.classes || []
+    sessions.value = schedule.sessions || []
+    users.value = accounts.items || []
+    logs.value = log.items || []
+    requests.value = applications.items || []
+    tasks.value = attendance.items || available.items || []
+    records.value = personal.items || []
     if (details.value) details.value = courseFor(details.value.id) || null
-    if (role.value === 'admin') { users.value = result[1].items; logs.value = result[2].items; requests.value = result[3].items }
-    else if (role.value === 'teacher') tasks.value = result[1].items
-    else { records.value = result[1].items; tasks.value = result[2].items }
   } catch (e) { if (request === version) { error.value = e.message; if (e.status === 401) router.replace('/login') } } finally { if (request === version) loading.value = false }
 }
-watch(() => user.value?.id, () => {
+async function refreshPage() {
+  await loadUser()
+  await Promise.all([refresh(), groupPanel.value?.load()])
+}
+watch(accessKey, () => {
   version++; requests.value = []; classes.value = []; sessions.value = []; users.value = []; logs.value = []; records.value = []; tasks.value = []
   editor.value = false; details.value = null; enrollment.value = false; launch.value = false
   if (!user.value) router.replace('/login'); else refresh()
 }, { immediate: true })
-watch(section, () => { search.value = ''; if (!menus.value.some((m) => m.id === section.value)) router.replace('/dashboard') }, { immediate: true })
+watch([section, accessKey], () => { search.value = ''; if (!menus.value.some((m) => m.id === section.value)) router.replace('/dashboard') }, { immediate: true })
 async function execute(fn, message) {
   if (saving.value) return false
   saving.value = true
@@ -116,14 +148,23 @@ async function createTask() {
     <SiteHeader />
     <div v-if="user" class="workspace">
       <aside class="sidebar">
-        <div class="profile"><el-avatar :size="80" :src="user.avatar || undefined">{{ user.username.slice(0, 1).toUpperCase() }}</el-avatar><strong>{{ user.username }}</strong><el-tag size="small" effect="plain">{{ roleNames[role] }}</el-tag></div>
+        <div class="profile"><el-avatar :size="80" :src="user.avatar || undefined">{{ user.username.slice(0, 1).toUpperCase() }}</el-avatar><strong>{{ user.username }}</strong><el-tag size="small" effect="plain">{{ user.group_name || roleNames[role] }}</el-tag></div>
         <el-menu :default-active="section || 'overview'" @select="navigate($event === 'overview' ? '' : $event)"><el-menu-item v-for="m in menus" :key="m.id" :index="m.id || 'overview'"><span class="menu-symbol" aria-hidden="true">{{ m.symbol }}</span>{{ m.label }}</el-menu-item></el-menu>
         <div class="sidebar-caption">SAM-LAB CLASSROOM<br><span>让每一堂课井然有序</span></div>
       </aside>
       <main v-loading="loading" class="dashboard-main">
-        <div class="page-heading"><div><el-breadcrumb separator="/"><el-breadcrumb-item>{{ roleNames[role] }}工作台</el-breadcrumb-item><el-breadcrumb-item>{{ pageTitle }}</el-breadcrumb-item></el-breadcrumb><h1>{{ pageTitle }}</h1><p>{{ formatDate(clock) }}</p></div><div class="heading-actions"><el-button :loading="loading" @click="refresh">刷新</el-button><el-button v-if="role === 'teacher'" type="primary" @click="edit()">＋ 添加课程</el-button></div></div>
+        <div class="page-heading"><div><el-breadcrumb separator="/"><el-breadcrumb-item>{{ user.group_name || roleNames[role] }}工作台</el-breadcrumb-item><el-breadcrumb-item>{{ pageTitle }}</el-breadcrumb-item></el-breadcrumb><h1>{{ pageTitle }}</h1><p>{{ formatDate(clock) }}</p></div><div class="heading-actions"><el-button :loading="loading" @click="refreshPage">刷新</el-button><el-button v-if="role !== 'admin' && can('courses.create')" type="primary" @click="edit()">＋ 添加课程</el-button></div></div>
         <el-alert v-if="error" :title="error" type="error" show-icon :closable="false" class="section-gap"><template #default><el-button link type="primary" @click="refresh">重新加载</el-button></template></el-alert>
-        <template v-if="!section">
+        <GroupManagement v-if="section === 'groups' && role === 'admin'" ref="groupPanel" :accounts="users" @changed="refresh" />
+        <el-card v-if="!section && ['custom', 'unassigned'].includes(role)" shadow="never">
+          <template #header><h2>{{ user.group_name }}</h2></template>
+          <el-empty v-if="menus.length === 1" :description="user.group_id ? '当前用户组尚未分配功能权限' : '你尚未加入用户组，请联系管理员分配'" />
+          <div v-else class="quick-actions">
+            <el-button v-for="menu in menus.slice(1)" :key="menu.id" @click="navigate(menu.id)">{{ menu.label }}</el-button>
+            <el-button v-if="can('attendance.start')" type="primary" @click="launchTask()">发起人脸考勤</el-button>
+          </div>
+        </el-card>
+        <template v-else-if="!section">
           <template v-if="role === 'admin'">
             <el-card shadow="never" class="important-card"><template #header><div class="section-heading"><h2>重要信息</h2><el-tag :type="pendingCount ? 'warning' : 'success'">{{ pendingCount ? `${pendingCount} 项待处理` : '暂无待办' }}</el-tag></div></template>
               <RequestPanel admin :requests="pendingRequests" title="待处理申请" @changed="refresh" />
@@ -141,12 +182,12 @@ async function createTask() {
           <el-card v-if="role === 'admin'" shadow="never" class="section-gap"><template #header><h2>最近系统活动</h2></template><el-table :data="logs" empty-text="暂无操作记录"><el-table-column prop="action" label="操作" /><el-table-column prop="resource_type" label="资源" /><el-table-column prop="actor_id" label="操作人 ID" width="110" /><el-table-column label="时间"><template #default="{ row }">{{ dateKey(row.created_at) }} {{ formatTime(row.created_at) }}</template></el-table-column></el-table></el-card>
           <el-card v-if="role === 'teacher'" shadow="never" class="section-gap"><template #header><h2>今日课程安排</h2></template><el-table :data="today" empty-text="今天暂无课次"><el-table-column label="课程"><template #default="{ row }">{{ courseFor(row.teaching_class_id)?.course_name }}</template></el-table-column><el-table-column label="时间"><template #default="{ row }">{{ formatTime(row.start_at) }}–{{ formatTime(row.end_at) }}</template></el-table-column><el-table-column prop="location" label="地点" /><el-table-column label="操作"><template #default="{ row }"><el-button link type="primary" @click="details = courseFor(row.teaching_class_id)">查看 / 调课</el-button></template></el-table-column></el-table></el-card>
         </template>
-        <el-card v-if="section === 'users' && role === 'admin'" shadow="never"><template #header><div class="section-heading"><h2>账户列表</h2><el-input v-model="search" class="search-input" placeholder="搜索账号" clearable /></div></template><el-table :data="shownUsers" empty-text="暂无用户"><el-table-column prop="username" label="账号" /><el-table-column label="角色"><template #default="{ row }">{{ roleNames[row.role] }}</template></el-table-column><el-table-column label="状态"><template #default="{ row }"><el-tag :type="row.status === 'active' ? 'success' : 'warning'">{{ statusNames[row.status] }}</el-tag></template></el-table-column><el-table-column label="操作"><template #default="{ row }"><el-button
-          v-if="row.role !== 'admin' && row.status !== 'pending'" link
+        <el-card v-if="section === 'users' && can('users.read')" shadow="never"><template #header><div class="section-heading"><h2>账户列表</h2><el-input v-model="search" class="search-input" placeholder="搜索账号" clearable /></div></template><el-table :data="shownUsers" empty-text="暂无用户"><el-table-column prop="username" label="账号" /><el-table-column label="角色"><template #default="{ row }">{{ row.group_name || roleNames[row.role] || '无国籍人士' }}</template></el-table-column><el-table-column label="状态"><template #default="{ row }"><el-tag :type="row.status === 'active' ? 'success' : 'warning'">{{ statusNames[row.status] }}</el-tag></template></el-table-column><el-table-column label="操作"><template #default="{ row }"><el-button
+          v-if="can('users.status') && row.id !== user.id && row.role !== 'admin' && row.status !== 'pending'" link
           :type="row.status === 'active' ? 'danger' : 'primary'" :disabled="saving"
           @click="changeAccountStatus(row, row.status === 'active' ? 'disabled' : 'active')"
         >{{ row.status === 'active' ? '停用' : '启用' }}</el-button></template></el-table-column></el-table></el-card>
-        <template v-if="section === 'courses'">
+        <template v-if="section === 'courses' && can('courses.read')">
           <div class="section-heading">
             <h2>{{ role === 'student' ? '我的课程' : '教学班与课程安排' }}</h2>
             <el-input v-model="search" class="search-input" placeholder="搜索课程或教学班" clearable />
@@ -161,26 +202,29 @@ async function createTask() {
           </div>
           <el-empty v-if="!shownClasses.length" :description="search ? '没有匹配的课程' : '暂无课程，添加课程或联系教师加入教学班'" />
         </template>
-        <AttendancePanel v-if="section === 'attendance' && role" :key="user.id" :role="role" :tasks="tasks" :records="records" @refresh="refresh" />
+        <template v-if="section === 'attendance'">
+          <AttendancePanel v-if="can('attendance.read')" :key="accessKey" :role="role" :tasks="tasks" @refresh="refresh" />
+          <AttendancePanel v-if="can('personal.records')" :key="'self' + accessKey" role="student" :records="records" />
+        </template>
         <RequestPanel
-          v-if="section === 'requests'" :admin="role === 'admin'"
-          :requests="role === 'admin' ? requests : null" @changed="refresh"
+          v-if="section === 'requests' && pageTitle" :key="accessKey" :admin="reviewer"
+          :requests="reviewer ? requests : null" @changed="refresh"
         />
-        <UserManagement v-if="section === 'users' && role === 'admin'" :accounts="users" @changed="refresh" />
+        <UserManagement v-if="section === 'users' && can('users.read')" :accounts="users" @changed="refresh" />
         <CourseNotifications v-if="role === 'student'" :key="user.id" @changed="refresh" />
-        <AccountSettings v-if="section === 'settings'" />
+        <AccountSettings v-if="section === 'settings' && pageTitle" :key="accessKey" />
       </main>
     </div>
-    <CourseEditor v-model="editor" :course="selectedCourse" :session="selectedSession" @saved="refresh" />
+    <CourseEditor v-if="can('courses.edit') || can('courses.create')" v-model="editor" :course="selectedCourse" :session="selectedSession" @saved="refresh" />
     <CourseDetails
       :course="details" :sessions="detailSessions" :role="role" :now="clock" :busy="saving"
       @close="details = null" @edit="edit(details, $event)" @add-student="addStudent(details)"
       @launch="launchTask(details)" @cancel="cancelCourse(details)" @archive="archive(details)" @changed="refresh"
     />
-    <StudentEnrollmentDialog
+    <StudentEnrollmentDialog v-if="can('members.add')"
       v-model="enrollment" :classes="classes" :initial-class-id="targetClass" @saved="refresh"
     />
-    <el-dialog v-model="launch" title="发起考勤" width="min(480px, 94vw)" :close-on-click-modal="false"><el-form label-position="top"><el-form-item label="课程 / 教学班"><el-select v-model="launchClass" placeholder="请选择课程"><el-option v-for="c in activeClasses" :key="c.id" :value="c.id" :label="courseClassLabel(c)" /></el-select></el-form-item><el-form-item label="签到时长（分钟）"><el-input-number v-model="duration" :min="1" :max="180" :precision="0" /></el-form-item><el-form-item label="开始后多少分钟记为迟到"><el-input-number v-model="lateMinutes" :min="0" :max="duration || 180" :precision="0" /></el-form-item><el-alert title="确认后立即开始考勤" type="info" :closable="false" /></el-form><template #footer><el-button :disabled="saving" @click="launch = false">取消</el-button><el-button type="primary" :loading="saving" @click="createTask">开始考勤</el-button></template></el-dialog>
+    <el-dialog v-if="can('attendance.start')" v-model="launch"  title="发起考勤" width="min(480px, 94vw)" :close-on-click-modal="false"><el-form label-position="top"><el-form-item label="课程 / 教学班"><el-select v-model="launchClass" placeholder="请选择课程"><el-option v-for="c in activeClasses" :key="c.id" :value="c.id" :label="courseClassLabel(c)" /></el-select></el-form-item><el-form-item label="签到时长（分钟）"><el-input-number v-model="duration" :min="1" :max="180" :precision="0" /></el-form-item><el-form-item label="开始后多少分钟记为迟到"><el-input-number v-model="lateMinutes" :min="0" :max="duration || 180" :precision="0" /></el-form-item><el-alert title="确认后立即开始考勤" type="info" :closable="false" /></el-form><template #footer><el-button :disabled="saving" @click="launch = false">取消</el-button><el-button type="primary" :loading="saving" @click="createTask">开始考勤</el-button></template></el-dialog>
   </el-container>
 </template>
 

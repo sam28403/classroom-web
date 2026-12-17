@@ -4,7 +4,6 @@ import Database from 'better-sqlite3'
 import { mkdtempSync, unlinkSync, rmdirSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { schema } from '../server/db/schema.js'
 import { initializePersonnelNumbers } from '../server/db/personnel-numbers.js'
 
 test('number registry upgrades historical duplicates and arbitrates concurrent cross-role registrations', async () => {
@@ -14,7 +13,9 @@ test('number registry upgrades historical duplicates and arbitrates concurrent c
   process.env.ADMIN_PASSWORD = 'Number-tests123'
   delete process.env.DB_DRIVER
   const old = new Database(databasePath)
-  for (const sql of schema(false)) old.exec(sql)
+  old.exec(`CREATE TABLE users (id INTEGER PRIMARY KEY, username TEXT UNIQUE, password_hash TEXT, role TEXT);
+    CREATE TABLE students (id INTEGER PRIMARY KEY, user_id INTEGER, student_no TEXT, name TEXT, class_name TEXT DEFAULT '');
+    CREATE TABLE teachers (id INTEGER PRIMARY KEY, user_id INTEGER, teacher_no TEXT, name TEXT);`)
   for (const role of ['student', 'teacher']) {
     const user = old.prepare('INSERT INTO users(username,password_hash,role) VALUES (?,?,?)')
       .run(`legacy_${role}`, 'preserved-hash', role)

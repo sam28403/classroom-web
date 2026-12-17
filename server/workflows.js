@@ -1,7 +1,8 @@
+import { reviewPermissions } from './permissions.js'
 import { Router } from 'express'
 import bcrypt from 'bcryptjs'
 import db from './db/db.js'
-import { authenticate, roles, id, string, choice, fail, audit, now } from './http.js'
+import { authenticate, roles, permit, id, string, choice, fail, audit, now } from './http.js'
 import { validatePassword, revokeUserSessions } from './auth.js'
 import { recordRequestReview, submitRequest } from './requests.js'
 import { scheduleActions } from './scheduling.js'
@@ -10,19 +11,33 @@ import { removeEnrollment } from './enrollments.js'
 export const workflows = Router()
 workflows.use(authenticate)
 workflows.get('/profile', async (req, res) => {
-  const table = req.user.role === 'student' ? 'students' : 'teachers'
-  res.json({ profile: req.user.role === 'admin' ? null : await db.get(`SELECT * FROM ${table} WHERE user_id=?`, [req.user.id]) })
+  if (!req.user.group_id) fail(403, '未分配用户组')
+  const profile = req.user.role === 'admin' ? null : await db.get(
+    'SELECT id,id AS user_id,name,student_no,teacher_no,class_name FROM users WHERE id=?', [req.user.id])
+  res.json({ profile })
 })
-workflows.post('/profile/name-request', roles('student', 'teacher'), async (req, res) => {
+workflows.post('/profile/name-request', permit('personal.name'), async (req, res) => {
   const name = string(req.body.name, '姓名', 80)
   res.status(202).json(await submitRequest(req, 'name_change', req.user.id, { name }))
 })
 workflows.get('/requests', async (req, res) => {
-  const filter = req.user.role === 'admin' ? '' : ' WHERE r.user_id=?'
-  const rows = await db.all(`SELECT r.*,u.username,u.role FROM change_requests r JOIN users u ON u.id=r.user_id${filter} ORDER BY r.id DESC`, req.user.role === 'admin' ? [] : [req.user.id])
-  res.json({ items: rows.map((r) => ({ ...r, payload: JSON.parse(r.payload) })) })
+  const conditions = [], params = []
+  if (req.user.permissions.includes('personal.requests')) {
+    conditions.push('(r.user_id=? AND (? IS NULL OR r.created_at>=?))')
+    params.push(req.user.id, req.user.group_since, req.user.group_since)
+  }
+  const kinds = Object.keys(reviewPermissions).filter(kind => req.user.permissions.includes(reviewPermissions[kind]))
+  if (kinds.length) {
+    conditions.push(`(r.user_id<>? AND r.kind IN (${kinds.map(() => '?')}))`)
+    params.push(req.user.id, ...kinds)
+  }
+  if (!conditions.length) fail(403, '没有查看申请的权限')
+  const filter = req.user.role === 'admin' ? '' : ' WHERE ' + conditions.join(' OR ')
+  const rows = await db.all(`SELECT r.*,u.username,u.role FROM change_requests r JOIN users u ON u.id=r.user_id${filter}
+    ORDER BY r.id DESC`, filter ? params : [])
+  res.json({ items: rows.map(r => ({ ...r, payload: JSON.parse(r.payload) })) })
 })
-workflows.patch('/requests/:id', roles('admin'), async (req, res) => {
+workflows.patch('/requests/:id', permit(...Object.values(reviewPermissions)), async (req, res) => {
   const status = choice(req.body.status, ['approved', 'rejected'])
   const note = string(req.body.note, '审核说明', 500)
   const requestId = id(req.params.id)
@@ -32,6 +47,9 @@ workflows.patch('/requests/:id', roles('admin'), async (req, res) => {
     const applicant = await db.get('SELECT * FROM users WHERE id=?' + db.lock, [request.user_id])
     const row = await db.get('SELECT * FROM change_requests WHERE id=?' + db.lock, [requestId])
     if (!row) fail(404, '申请不存在')
+    if (req.user.role !== 'admin' && (row.user_id === req.user.id || !req.user.permissions.includes(reviewPermissions[row.kind]))) {
+      fail(403, '无权审核该申请')
+    }
     if (row.status !== 'pending') fail(409, '申请已经处理')
     if (row.kind === 'password_reset' && status === 'approved') fail(409, '密码重置申请请在用户管理中重设密码并解禁')
     if (row.kind === 'teacher_registration') {
@@ -56,8 +74,7 @@ workflows.patch('/requests/:id', roles('admin'), async (req, res) => {
           await db.run('DELETE FROM avatar_images WHERE id=? AND user_id=?', [Number(previous[1]), applicant.id])
         }
       } else if (row.kind === 'name_change') {
-        const table = applicant.role === 'student' ? 'students' : 'teachers'
-        await db.run(`UPDATE ${table} SET name=? WHERE user_id=?`, [string(body.name, '姓名', 80), applicant.id])
+        await db.run(`UPDATE users SET name=? WHERE id=?`, [string(body.name, '姓名', 80), applicant.id])
       } else {
         const handler = row.kind === 'enrollment_remove' ? removeEnrollment : scheduleActions[row.kind]
         if (!handler) fail(400, '不支持的申请类型')
@@ -94,7 +111,7 @@ workflows.post('/users/:id/reset-password', roles('admin'), async (req, res) => 
   })
   res.json({ success: true })
 })
-workflows.get('/student-candidates', roles('admin', 'teacher'), async (req, res) => {
+workflows.get('/student-candidates', permit('members.add'), async (req, res) => {
   const q = typeof req.query.q === 'string' ? req.query.q.trim().slice(0, 64) : ''
   if (!q) return res.json({ items: [] })
   // Treat wildcard characters as literal input while supporting partial names/numbers.

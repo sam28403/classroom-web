@@ -22,12 +22,10 @@ before(async () => {
   // Share a password hash to keep the multi-page fixture fast and isolated.
   for (let index = 1; index <= 25; index++) {
     const number = `2026-${String(index).padStart(3, '0')}`
-    const result = await db.run(`INSERT INTO users(username,password_hash,role,status)
-      SELECT ?,password_hash,'student','active' FROM users WHERE id=?`, [`candidate_${index}`, userId])
-    const profile = await db.run('INSERT INTO students(user_id,student_no,name,class_name) VALUES (?,?,?,?)', [
-      result.insertId, number, `测试学生${index}`, '计算机一班',
-    ])
-    students.push({ id: profile.insertId, userId: result.insertId, number })
+    const result = await db.run(`INSERT INTO users(username,password_hash,group_id,student_no,name,class_name)
+      SELECT ?,password_hash,3,?,?,'计算机一班' FROM users WHERE id=?`,
+    [`candidate_${index}`, number, `测试学生${index}`, userId])
+    students.push({ id: result.insertId, userId: result.insertId, number })
   }
 })
 

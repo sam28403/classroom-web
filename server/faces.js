@@ -1,12 +1,12 @@
 import { Router } from 'express'
 import multer from 'multer'
 import db from './db/db.js'
-import { authenticate, roles, student, id, string, choice, fail, audit, now } from './http.js'
+import { authenticate, permit, student, id, string, choice, fail, audit, now } from './http.js'
 import { faceRequest, recognize } from './compreface.js'
 
 export const faces = Router()
 faces.use(authenticate)
-const learner = roles('student')
+const learner = permit('personal.checkin')
 const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 5 * 1024 * 1024, files: 1, fields: 0 },
   fileFilter: (_req, file, cb) => cb(null, ['image/jpeg', 'image/png'].includes(file.mimetype)),
 }).single('file')
@@ -19,14 +19,14 @@ function image(req, _res, next) {
   next()
 }
 async function hasConsent(studentId, current = false) {
-  const row = await db.get("SELECT decision FROM consent_records WHERE student_id=? AND consent_type='face' ORDER BY id DESC LIMIT 1" + (current ? db.lock : ''), [studentId])
+  const row = await db.get("SELECT r.decision FROM consent_records r JOIN users u ON u.id=r.student_id WHERE r.student_id=? AND r.consent_type='face' AND (u.group_since IS NULL OR r.decided_at>=u.group_since) ORDER BY r.id DESC LIMIT 1" + (current ? db.lock : ''), [studentId])
   return row?.decision === 'agree'
 }
-async function removeProfile(req, studentId) {
+export async function removeProfile(req, studentId, pendingOnly = false) {
   return db.transaction(async () => {
     await db.get('SELECT id FROM students WHERE id=?' + db.lock, [studentId])
     const profile = await db.get('SELECT * FROM face_profiles WHERE student_id=?', [studentId])
-    if (!profile || profile.status === 'deleted') return null
+    if (!profile || profile.status === 'deleted' || (pendingOnly && profile.status !== 'pending_delete')) return null
     await db.run("UPDATE face_profiles SET status='pending_delete' WHERE id=?", [profile.id])
     try {
       await faceRequest(`/subjects/${encodeURIComponent(profile.subject_key)}`, null, 'DELETE')
