@@ -2,6 +2,10 @@ import { ref } from 'vue'
 import api, { setUnauthorizedHandler } from './api.js'
 
 export const user = ref(null)
+export function can(permission) {
+  return user.value?.permissions?.includes(permission) ?? false
+}
+
 export const loggingOut = ref(false)
 let revision = 0
 
