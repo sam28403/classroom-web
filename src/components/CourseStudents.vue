@@ -1,4 +1,5 @@
 <script setup>
+import { can } from '@/auth.js'
 import { onUnmounted, ref, watch } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import api from '@/api.js'
@@ -33,7 +34,7 @@ async function remove(row) {
   try {
     const result = await ElMessageBox.prompt(
       `请填写移除「${row.name} / ${row.student_no}」的原因`,
-      props.role === 'admin' ? '移除学生' : '申请移除学生',
+      props.role !== 'teacher' ? '移除学生' : '申请移除学生',
       { inputType: 'textarea', inputValidator: value => !!value?.trim() || '请填写原因' },
     )
     reason = result.value
@@ -63,14 +64,14 @@ watch(() => props.course, load, { immediate: true })
       <el-table-column prop="student_no" label="学号" min-width="130" />
       <el-table-column prop="name" label="姓名" min-width="110" />
       <el-table-column prop="class_name" label="班级" min-width="120" />
-      <el-table-column label="操作" min-width="160">
+      <el-table-column v-if="can('members.remove')" label="操作"  min-width="160">
         <template #default="{ row }">
           <el-tag v-if="row.removal_pending" type="warning" size="small">待审批</el-tag>
           <el-button
             link type="danger"
             :disabled="busy || course.status !== 'active' || (row.removal_pending && role !== 'admin')"
             @click="remove(row)"
-          >{{ role === 'admin' ? '移除' : '申请移除' }}</el-button>
+          >{{ role !== 'teacher' ? '移除' : '申请移除' }}</el-button>
         </template>
       </el-table-column>
     </el-table>

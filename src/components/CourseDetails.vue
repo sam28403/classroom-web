@@ -1,4 +1,5 @@
 <script setup>
+import { can } from '@/auth.js'
 import { ref, watch } from 'vue'
 import CourseStudents from './CourseStudents.vue'
 import CourseSessionTable from './CourseSessionTable.vue'
@@ -20,17 +21,17 @@ watch(() => props.course?.id, () => { tab.value = 'schedule' })
         <span v-if="course.teacher_name">授课教师：{{ course.teacher_name }}</span>
       </div>
       <div v-if="role !== 'student'" class="course-actions">
-        <el-button v-if="role === 'teacher'" type="primary" :disabled="busy || course.status !== 'active'" @click="emit('launch')">发起考勤</el-button>
-        <el-button type="primary" :disabled="busy || course.status !== 'active'" @click="emit('edit', null)">
+        <el-button v-if="can('attendance.start')" type="primary" :disabled="busy || course.status !== 'active'" @click="emit('launch')">发起考勤</el-button>
+        <el-button v-if="can('courses.edit')" type="primary"  :disabled="busy || course.status !== 'active'" @click="emit('edit', null)">
           修改后续课程安排
         </el-button>
-        <el-button :disabled="busy || course.status !== 'active'" @click="emit('add-student')">添加学生</el-button>
+        <el-button v-if="can('members.add')" :disabled="busy || course.status !== 'active'" @click="emit('add-student')">添加学生</el-button>
         <el-button
-          v-if="role === 'admin'" type="danger" plain
+          v-if="role !== 'teacher' && can('courses.archive')" type="danger" plain
           :disabled="busy || course.status !== 'active'" @click="emit('archive')"
         >归档教学班</el-button>
         <el-button
-          v-else type="danger" plain
+          v-else-if="role === 'teacher'" type="danger"  plain
           :disabled="busy || course.status !== 'active'" @click="emit('cancel')"
         >申请取消课程</el-button>
       </div>
@@ -38,7 +39,7 @@ watch(() => props.course?.id, () => { tab.value = 'schedule' })
         <el-tab-pane label="课程安排" name="schedule">
           <CourseSessionTable :sessions="sessions" :role="role" :now="now" @edit="emit('edit', $event)" />
         </el-tab-pane>
-        <el-tab-pane label="学生名单" name="students" lazy>
+        <el-tab-pane v-if="can('members.read')" label="学生名单"  name="students" lazy>
           <CourseStudents :course="course" :role="role" @changed="emit('changed')" />
         </el-tab-pane>
       </el-tabs>

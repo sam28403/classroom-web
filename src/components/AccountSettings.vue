@@ -1,7 +1,7 @@
 <script setup>
 import { reactive, ref, onMounted } from 'vue'
 import { ElMessage } from 'element-plus'
-import { user, setUser, loadUser } from '@/auth.js'
+import { can, user, setUser, loadUser } from '@/auth.js'
 import { roleNames } from '@/dashboard.js'
 import api from '@/api.js'
 import AvatarUpload from './AvatarUpload.vue'
@@ -25,11 +25,13 @@ async function save() {
   <el-card v-if="user" shadow="never" class="settings-card"><template #header><h2>账户与安全</h2></template>
     <el-descriptions :column="1" border>
       <el-descriptions-item label="账号">{{ user.username }}</el-descriptions-item>
-      <el-descriptions-item label="身份">{{ roleNames[user.role] }}</el-descriptions-item>
+      <el-descriptions-item label="身份">{{ user.group_name || roleNames[user.role] }}</el-descriptions-item>
     </el-descriptions>
-    <AvatarUpload v-if="user.role === 'student'" />
-    <template v-if="profile"><h3>个人资料</h3><p>学号 / 工号：{{ profile.student_no || profile.teacher_no }}</p><p>当前姓名：{{ profile.name }}</p><el-form label-position="top" @submit.prevent="requestName"><el-form-item label="申请修改姓名"><el-input v-model="name" maxlength="80" /></el-form-item><el-button native-type="submit" :loading="nameBusy">提交管理员审核</el-button></el-form></template>
+    <AvatarUpload v-if="can('personal.avatar')" />
+    <template v-if="profile && can('personal.name')"><h3>个人资料</h3><p v-if="profile.student_no || profile.teacher_no">学号 / 工号：{{ profile.student_no || profile.teacher_no }}</p><p>当前姓名：{{ profile.name }}</p><el-form label-position="top" @submit.prevent="requestName"><el-form-item label="申请修改姓名"><el-input v-model="name" maxlength="80" /></el-form-item><el-button native-type="submit" :loading="nameBusy">提交管理员审核</el-button></el-form></template>
+    <template v-if="can('personal.password')">
     <h3>修改密码</h3><el-form label-position="top" @submit.prevent="save"><el-form-item label="原密码" required><el-input v-model="form.currentPassword" type="password" show-password autocomplete="current-password" /></el-form-item><el-form-item label="新密码" required><el-input v-model="form.password" type="password" show-password autocomplete="new-password" placeholder="请输入新密码" /></el-form-item><el-form-item label="确认新密码" required><el-input v-model="form.confirm" type="password" show-password autocomplete="new-password" /></el-form-item><el-button type="primary" native-type="submit" :loading="busy">更新密码</el-button></el-form>
+    </template>
   </el-card>
 </template>
 <style scoped>.settings-card { max-width: 620px; }h2 { margin: 0; font-size: 18px; }h3 { margin-top: 28px; font-size: 16px; }</style>
