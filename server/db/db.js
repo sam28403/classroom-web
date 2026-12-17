@@ -3,6 +3,7 @@ import { mkdirSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { AsyncLocalStorage } from 'node:async_hooks'
+import { initializeGroups } from './groups.js'
 import { schema } from './schema.js'
 import { initializePersonnelNumbers } from './personnel-numbers.js'
 import { initializeSessions } from './session-migration.js'
@@ -83,7 +84,7 @@ if (mysql) {
   }
 }
 // Non-destructive upgrade of the original login database.
-const columns = mysql ? await db.all('SHOW COLUMNS FROM users') : await db.all('PRAGMA table_info(users)')
+const columns = mysql ? await db.all('SHOW COLUMNS FROM users') : await db.all('PRAGMA table_xinfo(users)')
 const hasColumn = (name) => columns.some((column) => (column.name || column.Field) === name)
 if (!hasColumn('avatar')) await db.run('ALTER TABLE users ADD COLUMN avatar TEXT')
 if (!hasColumn('role')) await db.run("ALTER TABLE users ADD COLUMN role VARCHAR(16) NOT NULL DEFAULT 'student'")
@@ -93,11 +94,6 @@ if (!hasColumn('password_hash')) {
   await db.run('UPDATE users SET password_hash=password')
 }
 db.legacyPassword = hasColumn('password')
-await db.run("INSERT INTO students(user_id,student_no,name,class_name) SELECT id,username,username,'' FROM users WHERE role='student' AND id NOT IN (SELECT user_id FROM students)")
-await db.run("INSERT INTO teachers(user_id,teacher_no,name) SELECT id,username,username FROM users WHERE role='teacher' AND id NOT IN (SELECT user_id FROM teachers)")
-await initializePersonnelNumbers(db)
-await initializeSessions(db)
-await backfillTeacherRegistrations(db)
 const enrollmentColumns = mysql ? await db.all('SHOW COLUMNS FROM enrollments') : await db.all('PRAGMA table_info(enrollments)')
 if (!enrollmentColumns.some(column => (column.name || column.Field) === 'revision')) {
   await db.run('ALTER TABLE enrollments ADD COLUMN revision INTEGER NOT NULL DEFAULT 1')
@@ -107,4 +103,13 @@ if (!attendanceColumns.some(column => (column.name || column.Field) === 'end_rea
   // Older tasks used the same status for normal completion and cancellation.
   await db.run('ALTER TABLE attendance_tasks ADD COLUMN end_reason VARCHAR(16)')
 }
+if (!mysql) connection.pragma('foreign_keys = OFF')
+try {
+  await initializeGroups(db)
+} finally {
+  if (!mysql) connection.pragma('foreign_keys = ON')
+}
+await initializePersonnelNumbers(db)
+await initializeSessions(db)
+await backfillTeacherRegistrations(db)
 export default db
