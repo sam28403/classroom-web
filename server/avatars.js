@@ -1,7 +1,7 @@
 import { Router } from 'express'
 import multer from 'multer'
 import db from './db/db.js'
-import { authenticate, roles, student, id, fail, now } from './http.js'
+import { authenticate, permit, student, id, fail, now } from './http.js'
 import { detectAvatar } from './compreface.js'
 import { submitRequest } from './requests.js'
 
@@ -9,7 +9,7 @@ export const avatars = Router()
 avatars.use(authenticate)
 const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 5 * 1024 * 1024, files: 1, fields: 1, fieldSize: 16, parts: 2 } }).single('file')
 
-avatars.post('/avatar-requests', roles('student'), upload, async (req, res) => {
+avatars.post('/avatar-requests', permit('personal.avatar'), upload, async (req, res) => {
   // A checkbox in the client is not authorization to process a photo.
   // Reject before calling CompreFace or writing any image to the database.
   if (req.body?.consent !== 'true') fail(400, '请明确同意照片用于人脸检测和头像审核', 'CONSENT_REQUIRED')
@@ -24,8 +24,9 @@ avatars.post('/avatar-requests', roles('student'), upload, async (req, res) => {
   }
   await detectAvatar(file)
   const result = await db.transaction(async () => {
-    const user = await db.get('SELECT id,status FROM users WHERE id=?' + db.lock, [req.user.id])
+    const user = await db.get('SELECT id,status,group_id FROM users WHERE id=?' + db.lock, [req.user.id])
     if (!user || user.status !== 'active') fail(403, '账号不可用')
+    if (user.group_id !== req.user.group_id) fail(403, '所属组已变更')
     const image = await db.run('INSERT INTO avatar_images(user_id,mime_type,image_data) VALUES (?,?,?)', [user.id, file.mimetype, file.buffer])
     return submitRequest(req, 'avatar_change', user.id, { imageId: image.insertId, photoConsent: { version: 'avatar-v1', acceptedAt: consentAt } })
   })
@@ -33,10 +34,11 @@ avatars.post('/avatar-requests', roles('student'), upload, async (req, res) => {
 })
 
 avatars.get('/avatar-images/:id', async (req, res) => {
+  if (!req.user.group_id) fail(403, '未分配用户组')
   const image = await db.get(`SELECT i.*,u.avatar FROM avatar_images i
     JOIN users u ON u.id=i.user_id WHERE i.id=? AND u.status='active'`, [id(req.params.id)])
   if (!image) fail(404, '图片不存在')
-  if (req.user.role !== 'admin' && req.user.id !== image.user_id && image.avatar !== `/api/avatar-images/${image.id}`) {
+  if (!req.user.permissions.includes('review.avatar') && req.user.id !== image.user_id && image.avatar !== `/api/avatar-images/${image.id}`) {
     fail(403, '没有权限查看该图片', 'FORBIDDEN')
   }
   res.set('Content-Type', image.mime_type)

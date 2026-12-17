@@ -1,3 +1,4 @@
+import { groups, accessFor } from './permissions.js'
 import { Router } from 'express'
 import bcrypt from 'bcryptjs'
 import svgCaptcha from 'svg-captcha'
@@ -5,7 +6,7 @@ import { promisify } from 'node:util'
 import db from './db/db.js'
 import { reservePersonnelNumber } from './db/personnel-numbers.js'
 import { recordRequestReview, submitRequest } from './requests.js'
-import { authenticate, audit, fail, string, roles, choice, id } from './http.js'
+import { authenticate, audit, fail, string, permit, choice, id } from './http.js'
 import { createAuthLimiter } from './auth-limits.js'
 import { captchaDigest, verifyCaptcha } from './captcha.js'
 import { login, refreshSession } from './login.js'
@@ -13,7 +14,10 @@ import { revokeUserSessions } from './session-policy.js'
 
 export { revokeUserSessions }
 export const cookieOptions = { path: '/', httpOnly: true, sameSite: 'lax', secure: process.env.COOKIE_SECURE === 'true' || process.env.NODE_ENV === 'production' }
-const publicUser = ({ id, username, role, avatar }) => ({ id, username, role, avatar })
+async function publicUser(user) {
+  const { id, username, role, avatar, group_id } = user
+  return { id, username, role, avatar, group_id, ...await accessFor(db, user) }
+}
 const isDuplicateKey = error =>
   ['SQLITE_CONSTRAINT_UNIQUE', 'SQLITE_CONSTRAINT_PRIMARYKEY', 'ER_DUP_ENTRY'].includes(error.code)
 export function validatePassword(password, min = 8) {
@@ -34,19 +38,20 @@ export async function createUser(username, password, role, status = 'active', pr
         throw error
       }
     }
-    const result = db.legacyPassword
-      ? await db.run('INSERT INTO users(username,password,password_hash,role,status) VALUES (?,?,?,?,?)', [username, hash, hash, role, status])
-      : await db.run('INSERT INTO users(username,password_hash,role,status) VALUES (?,?,?,?)', [username, hash, role, status])
-    if (role === 'student') await db.run('INSERT INTO students(user_id,student_no,name) VALUES (?,?,?)', [result.insertId, profile.number || username, profile.name || username])
-    if (role === 'teacher') {
-      const number = profile.number || username
-      const name = profile.name || username
-      await db.run('INSERT INTO teachers(user_id,teacher_no,name) VALUES (?,?,?)', [result.insertId, number, name])
-      if (status === 'pending') {
-        await submitRequest({ user: { id: result.insertId } }, 'teacher_registration', result.insertId, {
-          name, teacher_no: number,
-        })
-      }
+    const number = profile.number || username
+    const name = profile.name || username
+    const fields = ['username', 'password_hash', 'group_id', 'status', 'name', 'student_no', 'teacher_no']
+    const values = [username, hash, groups[role], status, name,
+      role === 'student' ? number : null, role === 'teacher' ? number : null]
+    if (db.legacyPassword) {
+      fields.push('password')
+      values.push(hash)
+    }
+    const result = await db.run(`INSERT INTO users(${fields.join(',')}) VALUES (${fields.map(() => '?').join(',')})`, values)
+    if (role === 'teacher' && status === 'pending') {
+      await submitRequest({ user: { id: result.insertId } }, 'teacher_registration', result.insertId, {
+        name, teacher_no: number,
+      })
     }
     return result.insertId
   })
@@ -115,7 +120,8 @@ auth.post([
     return res.status(202).json({ success: true, message: '申请已提交，请联系管理员重置密码' })
   }
   if (typeof password !== 'string' || Buffer.byteLength(password) > 72) fail(400, '密码长度不合法')
-  if (req.path.endsWith('register')) {
+  if (/register\/?$/i.test(req.path)) {
+    if ('group_id' in req.body || 'groupId' in req.body || 'permissions' in req.body) fail(400, '注册时不能指定用户组或权限')
     validatePassword(password)
     choice(role, ['teacher', 'student'], '身份')
     const response = {
@@ -141,9 +147,9 @@ auth.post([
   }
   const platform = /^\/android\/auth\/login\/?$/i.test(req.path) ? 'android' : 'web'
   const user = await login(req, username, password, platform)
-  res.json({ success: true, user: publicUser(user) })
+  res.json({ success: true, user: await publicUser(user) })
 })
-auth.get(['/auth/me', '/user/me'], authenticate, (req, res) => res.json({ user: publicUser(req.user) }))
+auth.get(['/auth/me', '/user/me'], authenticate, async (req, res) => res.json({ user: await publicUser(req.user) }))
 auth.post(['/auth/logout', '/user/logout'], async (req, res) => {
   if (req.session.userId) req.user = await db.get('SELECT id FROM users WHERE id=?', [req.session.userId])
   await db.run('DELETE FROM push_devices WHERE session_id=?', [req.sessionID])
@@ -154,9 +160,9 @@ auth.post(['/auth/logout', '/user/logout'], async (req, res) => {
 })
 auth.post('/auth/refresh', authenticate, async (req, res) => {
   const user = await refreshSession(req)
-  res.json({ success: true, user: publicUser(user) })
+  res.json({ success: true, user: await publicUser(user) })
 })
-auth.patch('/auth/password', authenticate, async (req, res) => {
+auth.patch('/auth/password', authenticate, permit('personal.password'), async (req, res) => {
   validatePassword(req.body.password)
   const row = await db.get('SELECT password_hash FROM users WHERE id=?', [req.user.id])
   if (typeof req.body.currentPassword !== 'string' || !await bcrypt.compare(req.body.currentPassword, row.password_hash)) fail(400, '原密码错误')
@@ -173,16 +179,17 @@ auth.patch('/auth/password', authenticate, async (req, res) => {
   await promisify(req.session.destroy).call(req.session)
   res.clearCookie('connect.sid', cookieOptions).json({ success: true })
 })
-auth.get('/users', authenticate, roles('admin'), async (_req, res) => {
-  res.json({ items: await db.all("SELECT id,username,role,status,created_at FROM users WHERE status<>'deleted' ORDER BY id") })
+auth.get('/users', authenticate, permit('users.read'), async (_req, res) => {
+  res.json({ items: await db.all("SELECT u.id,u.username,u.name,u.role,u.group_id,g.name AS group_name,u.status,u.created_at FROM users u LEFT JOIN user_groups g ON g.id=u.group_id WHERE u.status<>'deleted' ORDER BY u.id") })
 })
-auth.patch('/users/:id', authenticate, roles('admin'), async (req, res) => {
+auth.patch('/users/:id', authenticate, permit('users.status'), async (req, res) => {
   const userId = id(req.params.id)
   const status = choice(req.body.status, ['active', 'disabled'])
   await db.transaction(async () => {
     const target = await db.get('SELECT id,role,status FROM users WHERE id=?' + db.lock, [userId])
     if (!target || target.status === 'deleted') fail(404, '账号不存在')
     if (target.role === 'admin') fail(403, '此接口不能停用管理员')
+    if (req.user.role !== 'admin' && (target.status === 'pending' || target.id === req.user.id)) fail(403, '没有操作权限')
     if (target.role === 'teacher' && target.status === 'pending') {
       const request = await db.get(`SELECT id FROM change_requests
         WHERE user_id=? AND kind='teacher_registration' AND status='pending'` + db.lock, [userId])

@@ -2,10 +2,10 @@ import { Router } from 'express'
 import { initializeApp, getApps, applicationDefault } from 'firebase-admin/app'
 import { getMessaging } from 'firebase-admin/messaging'
 import db from './db/db.js'
-import { authenticate, roles, string, fail, now } from './http.js'
+import { authenticate, permit, string, fail, now } from './http.js'
 
 export const push = Router()
-push.post('/android/push-token', authenticate, roles('student'), async (req, res) => {
+push.post('/android/push-token', authenticate, permit('personal.checkin'), async (req, res) => {
   const token = string(req.body.token, '设备令牌', 512)
   const session = await db.get("SELECT sid FROM sessions WHERE sid=? AND user_id=? AND client_type='android' AND expires>?", [req.sessionID, req.user.id, Date.now()])
   if (!session) fail(403, '请在安卓客户端登录', 'ANDROID_REQUIRED')

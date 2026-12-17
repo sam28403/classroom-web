@@ -1,3 +1,4 @@
+import { accessFor } from './permissions.js'
 import db from './db/db.js'
 import { resetPending } from './session-policy.js'
 
@@ -28,11 +29,18 @@ export async function audit(req, action, type, resource, result = 'success') {
 }
 export async function authenticate(req, _res, next) {
   const active = await db.get('SELECT sid FROM sessions WHERE sid=? AND expires>?', [req.sessionID, Date.now()])
-  req.user = active && req.session.userId ? await db.get('SELECT id,username,role,status,avatar FROM users WHERE id=?', [req.session.userId]) : null
+  req.user = active && req.session.userId ? await db.get('SELECT id,username,role,status,avatar,group_id,group_since,previous_record_id FROM users WHERE id=?', [req.session.userId]) : null
   if (!req.user || req.user.status !== 'active' || await resetPending(req.user.id)) {
     fail(401, '请先登录', 'UNAUTHENTICATED')
   }
+  Object.assign(req.user, await accessFor(db, req.user))
   next()
+}
+export function permit(...codes) {
+  return (req, _res, next) => {
+    if (!codes.some(code => req.user.permissions.includes(code))) fail(403, '没有操作权限', 'FORBIDDEN')
+    next()
+  }
 }
 export const roles = (...allowed) => (req, _res, next) => {
   if (!req.user) fail(401, '请先登录', 'UNAUTHENTICATED')
@@ -45,8 +53,8 @@ export async function student(req) {
   return row
 }
 export async function ownedClass(req, classId) {
-  const row = await db.get('SELECT c.*,t.user_id AS teacher_user_id FROM teaching_classes c JOIN teachers t ON t.id=c.teacher_id WHERE c.id=?', [id(classId)])
+  const row = await db.get('SELECT c.*,c.teacher_id AS teacher_user_id FROM teaching_classes c WHERE c.id=?', [id(classId)])
   if (!row) fail(404, '教学班不存在')
-  if (req.user.role !== 'admin' && row.teacher_user_id !== req.user.id) fail(403, '只能操作本人教学班')
+  if (!['admin', 'custom'].includes(req.user.role) && (row.detached || row.teacher_user_id !== req.user.id)) fail(403, '只能操作本人教学班')
   return row
 }

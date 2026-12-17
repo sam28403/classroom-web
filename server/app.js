@@ -5,6 +5,7 @@ import { resolve } from 'node:path'
 import { pathToFileURL, fileURLToPath } from 'node:url'
 import DatabaseSessionStore, { sessionAge } from './session-store.js'
 import { auth, cookieOptions } from './auth.js'
+import { groupRouter } from './groups.js'
 import { business } from './business.js'
 import { scheduling } from './scheduling.js'
 import { workflows } from './workflows.js'
@@ -35,7 +36,7 @@ app.use(session({
   cookie: { ...cookieOptions, maxAge: sessionAge },
 }))
 app.get('/api/health', (_req, res) => res.json({ ok: true }))
-app.use('/api', auth, business, scheduling, workflows, faces, avatars, users, push)
+app.use('/api', groupRouter, auth, business, scheduling, workflows, faces, avatars, users, push)
 app.use('/api', (_req, res) => res.status(404).json({ message: '接口不存在' }))
 app.use(express.static(fileURLToPath(new URL('../dist', import.meta.url))))
 app.use((error, _req, res, _next) => {
