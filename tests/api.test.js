@@ -223,7 +223,7 @@ test('exceptions, outages, review trail, manual alternative, finalization and ex
   assert.ok((await admin.request('/attendance-tasks')).items.some(row => row.id === ending.id))
   assert.equal((await admin.request(`/attendance-tasks/${ending.id}/records`)).counts.absent, 1)
   const previousName = (await db.get('SELECT name FROM students WHERE id=?', [studentId])).name
-  await db.run('UPDATE students SET name=? WHERE id=?', ['<样例 & 学生>', studentId])
+  await db.run('UPDATE users SET name=? WHERE id=?', ['<样例 & 学生>', studentId])
   try {
     const response = await fetch(base + reportPath, { headers: { Cookie: teacher.cookie } })
     assert.equal(response.status, 200)
@@ -237,7 +237,7 @@ test('exceptions, outages, review trail, manual alternative, finalization and ex
     assert.match(html, /<td>缺勤<\/td><td>系统归档<\/td>/)
     assert.doesNotMatch(html, /<td>正常<\/td>/) // Reports must exclude the same student's records from earlier tasks.
   } finally {
-    await db.run('UPDATE students SET name=? WHERE id=?', [previousName, studentId])
+    await db.run('UPDATE users SET name=? WHERE id=?', [previousName, studentId])
   }
   assert.ok((await admin.request('/audit-logs')).items.some(r => r.action === 'report.export' && r.resource_type === 'attendance_tasks' && r.resource_id === String(ending.id)))
   const csv = await teacher.request(`/reports/teaching-classes/${classId}?format=csv`)
