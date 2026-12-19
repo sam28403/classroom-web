@@ -245,6 +245,76 @@ test('exceptions, outages, review trail, manual alternative, finalization and ex
   assert.ok((await teacher.request(`/reports/teaching-classes/${classId}`)).counts.manual >= 1)
   assert.ok((await admin.request('/audit-logs')).items.some((r) => r.action === 'report.export'))
 })
+test('additional groups are independent of identity, enrollment and live Android check-in', async () => {
+  const student = (await learner.request('/auth/me')).user
+  const instructor = (await teacher.request('/auth/me')).user
+  const active = await teacher.request('/attendance-tasks', 'POST', taskBody(), 201)
+  const report = `/attendance-tasks/${taskId}/report.html`
+  const snapshot = async () => ({
+    student: await learner.request('/auth/me'),
+    teacher: await teacher.request('/auth/me'),
+    profile: await learner.request('/profile'),
+    staff: await teacher.request('/profile'),
+    face: await learner.request('/faces/me'),
+    schedule: await learner.request('/schedule'),
+    enrollment: await db.all('SELECT * FROM enrollments WHERE student_id=?', [studentId]),
+    classroom: await db.get('SELECT * FROM teaching_classes WHERE id=?', [classId]),
+    available: await learner.request('/attendance-tasks/available'),
+    history: await learner.request('/attendance/me'),
+  })
+  const before = await snapshot()
+  assert.ok(student.avatar)
+  assert.ok(before.history.items.length)
+  assert.equal(before.available.items[0].id, active.id)
+  const create = name => admin.request('/groups', 'POST', { name }, 201)
+  const a = await create('A')
+  const b = await create('B')
+  const member = (group, user) => `/groups/${group.id}/members/${user.id}`
+  const joined = async user => {
+    const { items } = await admin.request('/groups?user_id=' + user.id)
+    return items.filter(group => group.joined).map(group => group.name)
+  }
+  for (const person of [learner, teacher]) {
+    await person.request('/groups', 'GET', undefined, 403)
+    await person.request('/groups', 'POST', { name: 'X' }, 403)
+    await person.request(member(a, student), 'PUT', {}, 403)
+    await person.request(member(a, student), 'DELETE', undefined, 403)
+    await person.request('/groups/' + a.id, 'DELETE', undefined, 403)
+  }
+  await admin.request('/groups', 'POST', { name: 'X', permissions: ['admin'] }, 400)
+  await admin.request('/groups', 'POST', { name: ' A ' }, 409)
+  for (const user of [student, instructor]) {
+    await admin.request(member(a, user), 'PUT')
+    await admin.request(member(b, user), 'PUT')
+    await admin.request(member(b, user), 'PUT')
+    assert.deepEqual(await joined(user), ['A', 'B'])
+  }
+  assert.deepEqual(await snapshot(), before)
+  await learner.request(report, 'GET', undefined, 403)
+  await learner.request('/users', 'GET', undefined, 403)
+  await teacher.request('/users', 'GET', undefined, 403)
+  await admin.request(member(a, student), 'DELETE')
+  await admin.request(member(a, student), 'DELETE')
+  assert.deepEqual(await joined(student), ['B'])
+  assert.deepEqual(await joined(instructor), ['A', 'B'])
+  await admin.request(member(a, instructor), 'DELETE')
+  assert.deepEqual(await joined(instructor), ['B'])
+  assert.deepEqual(await snapshot(), before)
+  await admin.request(member(a, student), 'PUT')
+  await admin.request('/groups/' + a.id, 'DELETE')
+  assert.deepEqual(await joined(student), ['B'])
+  assert.deepEqual(await snapshot(), before)
+  await learner.request(`/attendance-tasks/${active.id}/check-in`, 'POST', photo(), 201)
+  const checkedIn = await snapshot()
+  assert.equal(checkedIn.history.items.length, before.history.items.length + 1)
+  await admin.request('/groups/' + b.id, 'DELETE')
+  assert.deepEqual(await db.all('SELECT * FROM group_members'), [])
+  assert.deepEqual(await snapshot(), checkedIn)
+  assert.equal((await db.get('SELECT status FROM attendance_tasks WHERE id=?', [active.id])).status, 'active')
+  await teacher.request(report)
+  await teacher.request(`/attendance-tasks/${active.id}/end`, 'POST', {})
+})
+
 test('withdrawal persists during outage, blocks face use, and deletion can be retried', async () => {
   faceMode = 'unavailable'
   assert.equal((await learner.request('/faces/consent', 'POST', { decision: 'withdraw', policy_version: 'v1' }, 202)).deletionPending, true)
