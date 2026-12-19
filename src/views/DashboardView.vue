@@ -3,6 +3,7 @@ import { computed, onUnmounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import RequestPanel from '@/components/RequestPanel.vue'
+import GroupManagement from '@/components/GroupManagement.vue'
 import UserManagement from '@/components/UserManagement.vue'
 import CourseNotifications from '@/components/CourseNotifications.vue'
 import SiteHeader from '@/components/SiteHeader.vue'
@@ -16,6 +17,7 @@ import { user } from '@/auth.js'
 import api from '@/api.js'
 import { courseClassLabel, dateKey, formatDate, formatTime, roleNames, statusNames } from '@/dashboard.js'
 
+const groupAccount = ref(null)
 const route = useRoute(), router = useRouter()
 const loading = ref(false), error = ref(''), saving = ref(false), search = ref('')
 const classes = ref([]), sessions = ref([]), users = ref([]), logs = ref([]), records = ref([]), tasks = ref([])
@@ -74,7 +76,7 @@ watch(() => user.value?.id, () => {
   editor.value = false; details.value = null; enrollment.value = false; launch.value = false
   if (!user.value) router.replace('/login'); else refresh()
 }, { immediate: true })
-watch(section, () => { search.value = ''; if (!menus.value.some((m) => m.id === section.value)) router.replace('/dashboard') }, { immediate: true })
+watch(section, () => { groupAccount.value = null; search.value = ''; if (!menus.value.some((m) => m.id === section.value)) router.replace('/dashboard') }, { immediate: true })
 async function execute(fn, message) {
   if (saving.value) return false
   saving.value = true
@@ -141,11 +143,13 @@ async function createTask() {
           <el-card v-if="role === 'admin'" shadow="never" class="section-gap"><template #header><h2>最近系统活动</h2></template><el-table :data="logs" empty-text="暂无操作记录"><el-table-column prop="action" label="操作" /><el-table-column prop="resource_type" label="资源" /><el-table-column prop="actor_id" label="操作人 ID" width="110" /><el-table-column label="时间"><template #default="{ row }">{{ dateKey(row.created_at) }} {{ formatTime(row.created_at) }}</template></el-table-column></el-table></el-card>
           <el-card v-if="role === 'teacher'" shadow="never" class="section-gap"><template #header><h2>今日课程安排</h2></template><el-table :data="today" empty-text="今天暂无课次"><el-table-column label="课程"><template #default="{ row }">{{ courseFor(row.teaching_class_id)?.course_name }}</template></el-table-column><el-table-column label="时间"><template #default="{ row }">{{ formatTime(row.start_at) }}–{{ formatTime(row.end_at) }}</template></el-table-column><el-table-column prop="location" label="地点" /><el-table-column label="操作"><template #default="{ row }"><el-button link type="primary" @click="details = courseFor(row.teaching_class_id)">查看 / 调课</el-button></template></el-table-column></el-table></el-card>
         </template>
-        <el-card v-if="section === 'users' && role === 'admin'" shadow="never"><template #header><div class="section-heading"><h2>账户列表</h2><el-input v-model="search" class="search-input" placeholder="搜索账号" clearable /></div></template><el-table :data="shownUsers" empty-text="暂无用户"><el-table-column prop="username" label="账号" /><el-table-column label="角色"><template #default="{ row }">{{ roleNames[row.role] }}</template></el-table-column><el-table-column label="状态"><template #default="{ row }"><el-tag :type="row.status === 'active' ? 'success' : 'warning'">{{ statusNames[row.status] }}</el-tag></template></el-table-column><el-table-column label="操作"><template #default="{ row }"><el-button
-          v-if="row.role !== 'admin' && row.status !== 'pending'" link
+        <el-card v-if="section === 'users' && role === 'admin'" shadow="never"><template #header><div class="section-heading"><h2>账户列表</h2><el-input v-model="search" class="search-input" placeholder="搜索账号" clearable /></div></template><el-table :data="shownUsers" empty-text="暂无用户"><el-table-column prop="username" label="账号" /><el-table-column label="角色"><template #default="{ row }">{{ roleNames[row.role] }}</template></el-table-column><el-table-column label="状态"><template #default="{ row }"><el-tag :type="row.status === 'active' ? 'success' : 'warning'">{{ statusNames[row.status] }}</el-tag></template></el-table-column><el-table-column label="操作" min-width="150"><template #default="{ row }">
+          <el-button link type="primary" @click="groupAccount = row">附加组</el-button>
+          <el-button v-if="row.role !== 'admin' && row.status !== 'pending'" link
           :type="row.status === 'active' ? 'danger' : 'primary'" :disabled="saving"
           @click="changeAccountStatus(row, row.status === 'active' ? 'disabled' : 'active')"
         >{{ row.status === 'active' ? '停用' : '启用' }}</el-button></template></el-table-column></el-table></el-card>
+        <GroupManagement v-if="role === 'admin' && groupAccount" :account="groupAccount" @close="groupAccount = null" />
         <template v-if="section === 'courses'">
           <div class="section-heading">
             <h2>{{ role === 'student' ? '我的课程' : '教学班与课程安排' }}</h2>

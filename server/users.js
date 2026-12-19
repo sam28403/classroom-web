@@ -7,7 +7,58 @@ import { notifyClass } from './requests.js'
 import { archiveTeachingClass } from './classroom-lifecycle.js'
 
 export const users = Router()
-users.use(['/students', '/teachers', '/users'], authenticate, roles('admin'))
+users.use(['/students', '/teachers', '/users', '/groups'], authenticate, roles('admin'))
+
+users.get('/groups', async (req, res) => {
+  const userId = req.query.user_id === undefined ? null : id(req.query.user_id)
+  const items = await db.all(`SELECT g.id,g.name,COUNT(m.user_id) AS member_count,
+    MAX(CASE WHEN m.user_id=? THEN 1 ELSE 0 END) AS joined
+    FROM additional_groups g LEFT JOIN group_members m ON m.group_id=g.id
+    GROUP BY g.id,g.name ORDER BY g.id`, [userId])
+  res.json({ items: items.map(group => ({ ...group, joined: Boolean(group.joined) })) })
+})
+
+users.post('/groups', async (req, res) => {
+  const name = string(req.body.name, '附加组名称', 50)
+  if (Object.keys(req.body).some(key => key !== 'name')) fail(400, '创建附加组仅支持名称')
+  const groupId = await db.transaction(async () => {
+    const { insertId } = await db.run('INSERT INTO additional_groups(name) VALUES (?)', [name])
+    await audit(req, 'group.create', 'additional_groups', insertId)
+    return insertId
+  })
+  res.status(201).json({ id: groupId })
+})
+
+users.delete('/groups/:id', async (req, res) => {
+  const groupId = id(req.params.id)
+  await db.transaction(async () => {
+    const result = await db.run('DELETE FROM additional_groups WHERE id=?', [groupId])
+    if (!result.affectedRows) fail(404, '附加组不存在')
+    await audit(req, 'group.delete', 'additional_groups', groupId)
+  })
+  res.json({ success: true })
+})
+
+async function changeMembership(req, res) {
+  const groupId = id(req.params.id)
+  const userId = id(req.params.userId)
+  const adding = req.method === 'PUT'
+  await db.transaction(async () => {
+    const group = await db.get('SELECT id FROM additional_groups WHERE id=?' + db.lock, [groupId])
+    if (!group) fail(404, '附加组不存在')
+    const user = await db.get("SELECT id FROM users WHERE id=? AND status<>'deleted'" + db.lock, [userId])
+    if (!user) fail(404, '账号不存在')
+    const params = [groupId, userId]
+    const member = await db.get('SELECT 1 FROM group_members WHERE group_id=? AND user_id=?', params)
+    if (Boolean(member) === adding) return
+    if (adding) await db.run('INSERT INTO group_members(group_id,user_id) VALUES (?,?)', params)
+    else await db.run('DELETE FROM group_members WHERE group_id=? AND user_id=?', params)
+    await audit(req, adding ? 'group.add' : 'group.remove', 'group_members', `${groupId}:${userId}`)
+  })
+  res.json({ success: true })
+}
+users.put('/groups/:id/members/:userId', changeMembership)
+users.delete('/groups/:id/members/:userId', changeMembership)
 
 for (const table of ['students', 'teachers']) {
   const field = table === 'students' ? 'student_no' : 'teacher_no'
@@ -57,6 +108,7 @@ users.delete('/users/:id', async (req, res) => {
 
     // Keep referenced profiles and attendance history, but permanently remove access.
     await db.run("UPDATE users SET status='deleted',avatar=NULL WHERE id=?", [target.id])
+    await db.run('DELETE FROM group_members WHERE user_id=?', [target.id])
     // Approved, pending and historical photos are removed atomically with the account.
     await db.run('DELETE FROM avatar_images WHERE user_id=?', [target.id])
     await revokeUserSessions(target.id)
