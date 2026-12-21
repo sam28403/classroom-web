@@ -1,12 +1,11 @@
 import { Router } from 'express'
 import multer from 'multer'
 import db from './db/db.js'
-import { authenticate, roles, student, id, string, choice, fail, audit, now } from './http.js'
+import { authenticate, authorize, permit, student, id, string, choice, fail, audit, now } from './http.js'
 import { faceRequest, recognize } from './compreface.js'
 
 export const faces = Router()
 faces.use(authenticate)
-const learner = roles('student')
 const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 5 * 1024 * 1024, files: 1, fields: 0 },
   fileFilter: (_req, file, cb) => cb(null, ['image/jpeg', 'image/png'].includes(file.mimetype)),
 }).single('file')
@@ -39,8 +38,9 @@ async function removeProfile(req, studentId) {
     }
   })
 }
-faces.post('/faces/consent', learner, async (req, res) => {
+faces.post('/faces/consent', async (req, res) => {
   const s = await student(req), decision = choice(req.body.decision, ['agree', 'withdraw'], '同意决定')
+  if (decision === 'agree') await authorize(req,'profile:face')
   const policy = string(req.body.policy_version, '告知版本', 64)
   await db.transaction(async () => {
     await db.get('SELECT id FROM students WHERE id=?' + db.lock, [s.id])
@@ -51,7 +51,7 @@ faces.post('/faces/consent', learner, async (req, res) => {
   const error = decision === 'withdraw' ? await removeProfile(req, s.id) : null
   res.status(error ? 202 : 200).json({ success: true, decision, deletionPending: !!error })
 })
-faces.get('/faces/me', learner, async (req, res) => {
+faces.get('/faces/me', async (req, res) => {
   const s = await student(req)
   const profile = await db.get('SELECT subject_key,status,registered_at,deleted_at FROM face_profiles WHERE student_id=?', [s.id])
   const user = await db.get('SELECT id,avatar FROM users WHERE id=?', [req.user.id])
@@ -64,7 +64,7 @@ faces.get('/faces/me', learner, async (req, res) => {
   }
   res.json({ consent, approvedAvatar, ready, profile: profile ? { status: profile.status, registered_at: profile.registered_at, deleted_at: profile.deleted_at } : null })
 })
-faces.delete('/faces/me', learner, async (req, res) => {
+faces.delete('/faces/me', async (req, res) => {
   const s = await student(req)
   const error = await removeProfile(req, s.id)
   res.status(error ? 202 : 200).json({ success: true, deletionPending: !!error })
@@ -127,7 +127,7 @@ async function registerApprovedAvatar(req, s) {
   if (result.error) throw result.error
   return result.profile
 }
-faces.post('/faces/register', learner, upload, async (req, res) => {
+faces.post('/faces/register', permit('profile:face'), upload, async (req, res) => {
   // Legacy multipart clients remain accepted; their file is deliberately ignored.
   await registerApprovedAvatar(req, await student(req))
   res.status(201).json({ success: true })
@@ -148,7 +148,7 @@ async function eligible(taskId, studentId, lock = false) {
   if (await db.get('SELECT id FROM attendance_records WHERE task_id=? AND student_id=?', [taskId, studentId])) fail(409, '已提交签到，请勿重复签到；异常记录请联系教师复核', 'DUPLICATE_CHECK_IN')
   return task
 }
-faces.post('/attendance-tasks/:id/check-in', learner, androidOnly, upload, image, async (req, res) => {
+faces.post('/attendance-tasks/:id/check-in', permit('student:checkin'), permit('profile:face'), androidOnly, upload, image, async (req, res) => {
   const s = await student(req), taskId = id(req.params.id)
   await eligible(taskId, s.id)
   if (!await hasConsent(s.id)) fail(403, '尚未同意或已撤回人脸信息处理', 'CONSENT_REQUIRED')

@@ -1,7 +1,8 @@
 import { Router } from 'express'
+import { effective } from './permissions.js'
 import multer from 'multer'
 import db from './db/db.js'
-import { authenticate, roles, student, id, fail, now } from './http.js'
+import { authenticate, permit, id, fail, now } from './http.js'
 import { detectAvatar } from './compreface.js'
 import { submitRequest } from './requests.js'
 
@@ -9,12 +10,11 @@ export const avatars = Router()
 avatars.use(authenticate)
 const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 5 * 1024 * 1024, files: 1, fields: 1, fieldSize: 16, parts: 2 } }).single('file')
 
-avatars.post('/avatar-requests', roles('student'), upload, async (req, res) => {
+avatars.post('/avatar-requests', permit('profile:avatar'), upload, async (req, res) => {
   // A checkbox in the client is not authorization to process a photo.
   // Reject before calling CompreFace or writing any image to the database.
   if (req.body?.consent !== 'true') fail(400, '请明确同意照片用于人脸检测和头像审核', 'CONSENT_REQUIRED')
   const consentAt = now()
-  await student(req)
   const file = req.file
   if (!file) fail(400, '请选择一张 JPEG 或 PNG 照片', 'INVALID_IMAGE')
   const png = file.buffer.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]))
@@ -36,7 +36,7 @@ avatars.get('/avatar-images/:id', async (req, res) => {
   const image = await db.get(`SELECT i.*,u.avatar FROM avatar_images i
     JOIN users u ON u.id=i.user_id WHERE i.id=? AND u.status='active'`, [id(req.params.id)])
   if (!image) fail(404, '图片不存在')
-  if (req.user.role !== 'admin' && req.user.id !== image.user_id && image.avatar !== `/api/avatar-images/${image.id}`) {
+  if (req.user.id !== image.user_id && image.avatar !== '/api/avatar-images/'+image.id && !(await effective(req.user)).codes.includes('requests:approve')) {
     fail(403, '没有权限查看该图片', 'FORBIDDEN')
   }
   res.set('Content-Type', image.mime_type)

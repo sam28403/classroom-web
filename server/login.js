@@ -1,3 +1,4 @@
+import { effective } from './permissions.js'
 import bcrypt from 'bcryptjs'
 import { scrypt as scryptCallback, timingSafeEqual } from 'node:crypto'
 import { promisify } from 'node:util'
@@ -39,13 +40,13 @@ export async function login(req, username, password, platform = 'web') {
     valid = actual.length === expected.length && timingSafeEqual(actual, expected)
   } else if (user) valid = await bcrypt.compare(password, user.password_hash)
   if (!valid || !user) fail(401, '账号或密码错误')
-  if (platform === 'android' && user.role !== 'student') {
-    fail(403, '当前客户端仅支持学生登录，请使用学生账号。', 'ANDROID_STUDENT_ONLY')
-  }
 
   return db.transaction(async () => {
     const current = await allowedUser(user.id)
     if (current.password_hash !== user.password_hash) fail(401, '账号或密码错误')
+    if (platform === 'android' && !(await effective(current)).codes.includes('mobile:login')) {
+      fail(403, '请联系管理员开通安卓客户端登录权限。', 'ANDROID_STUDENT_ONLY')
+    }
     if (legacy) {
       const hash = await bcrypt.hash(password, 12)
       await db.run('UPDATE users SET password_hash=? WHERE id=?', [hash, user.id])

@@ -1,3 +1,4 @@
+import { initializeAccess } from './access-schema.js'
 import Database from 'better-sqlite3'
 import { mkdirSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
@@ -107,4 +108,5 @@ if (!attendanceColumns.some(column => (column.name || column.Field) === 'end_rea
   // Older tasks used the same status for normal completion and cancellation.
   await db.run('ALTER TABLE attendance_tasks ADD COLUMN end_reason VARCHAR(16)')
 }
+await initializeAccess(db)
 export default db

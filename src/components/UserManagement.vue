@@ -1,6 +1,7 @@
 <script setup>
 import { ref, watch } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
+import { can } from '@/auth.js'
 import api from '@/api.js'
 import UserProfileEditor from './UserProfileEditor.vue'
 import { personRow } from '@/user-management.js'
@@ -92,7 +93,7 @@ watch(() => props.accounts, load, { immediate: true })
 <template>
   <el-card shadow="never" class="section-gap">
     <template #header><h2>学生与教师资料</h2></template>
-    <el-table :data="people" row-key="user_id">
+    <el-table :data="people" :row-key="row=>row.type+row.user_id">
       <el-table-column prop="username" label="账号" min-width="110" />
       <el-table-column label="学号 / 工号" min-width="160">
         <template #default="{ row }">
@@ -105,14 +106,14 @@ watch(() => props.accounts, load, { immediate: true })
         <template #default="{ row }">{{ row.type === 'students' ? '学生' : '教师' }}</template>
       </el-table-column>
       <el-table-column prop="class_name" label="班级" min-width="100" />
-      <el-table-column label="操作" min-width="300">
+      <el-table-column v-if="can('users:edit')||can('users:remove')||can('users:reset')" label="操作" min-width="300">
         <template #default="{ row }">
-          <el-button link :disabled="busy" @click="selected = row">修改资料</el-button>
+          <el-button v-if="can('users:edit')" link :disabled="busy" @click="selected = row">修改资料</el-button>
           <el-button
-            v-if="row.reset_requested" link type="primary"
+            v-if="can('users:reset') && row.reset_requested" link type="primary"
             :disabled="busy" @click="reset(row)"
           >重置密码并解禁</el-button>
-          <el-button link type="danger" :disabled="busy" @click="remove(row)">
+          <el-button v-if="can('users:remove')" link type="danger" :disabled="busy" @click="remove(row)">
             移除用户
           </el-button>
         </template>

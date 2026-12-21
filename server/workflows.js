@@ -1,7 +1,8 @@
+import { effective, allows } from './permissions.js'
 import { Router } from 'express'
 import bcrypt from 'bcryptjs'
 import db from './db/db.js'
-import { authenticate, roles, id, string, choice, fail, audit, now } from './http.js'
+import { authenticate, permit, id, string, choice, fail, audit, now } from './http.js'
 import { validatePassword, revokeUserSessions } from './auth.js'
 import { recordRequestReview, submitRequest } from './requests.js'
 import { scheduleActions } from './scheduling.js'
@@ -13,16 +14,16 @@ workflows.get('/profile', async (req, res) => {
   const table = req.user.role === 'student' ? 'students' : 'teachers'
   res.json({ profile: req.user.role === 'admin' ? null : await db.get(`SELECT * FROM ${table} WHERE user_id=?`, [req.user.id]) })
 })
-workflows.post('/profile/name-request', roles('student', 'teacher'), async (req, res) => {
+workflows.post('/profile/name-request', permit('profile:rename'), async (req, res) => {
   const name = string(req.body.name, '姓名', 80)
   res.status(202).json(await submitRequest(req, 'name_change', req.user.id, { name }))
 })
-workflows.get('/requests', async (req, res) => {
-  const filter = req.user.role === 'admin' ? '' : ' WHERE r.user_id=?'
-  const rows = await db.all(`SELECT r.*,u.username,u.role FROM change_requests r JOIN users u ON u.id=r.user_id${filter} ORDER BY r.id DESC`, req.user.role === 'admin' ? [] : [req.user.id])
+workflows.get('/requests', permit('requests:read'), async (req, res) => {
+  const filter = req.access.codes.includes('requests:approve') ? '' : ' WHERE r.user_id=?'
+  const rows = await db.all(`SELECT r.*,u.username,u.role FROM change_requests r JOIN users u ON u.id=r.user_id${filter} ORDER BY r.id DESC`, req.access.codes.includes('requests:approve') ? [] : [req.user.id])
   res.json({ items: rows.map((r) => ({ ...r, payload: JSON.parse(r.payload) })) })
 })
-workflows.patch('/requests/:id', roles('admin'), async (req, res) => {
+workflows.patch('/requests/:id', permit('requests:approve'), async (req, res) => {
   const status = choice(req.body.status, ['approved', 'rejected'])
   const note = string(req.body.note, '审核说明', 500)
   const requestId = id(req.params.id)
@@ -45,6 +46,11 @@ workflows.patch('/requests/:id', roles('admin'), async (req, res) => {
     let applied = {}
     if (status === 'approved') {
       if (applicant.status !== 'active') fail(409, '申请人账号非正常状态，不能批准')
+      const required = { avatar_change:'profile:avatar', name_change:'profile:rename',
+        enrollment_remove:'roster:remove', course_create:'schedule:create', course_cancel:'schedule:cancel',
+        course_update:'schedule:edit', session_update:'schedule:reschedule' }[row.kind]
+      const access = await effective(applicant)
+      if (required && !allows(access,required)) fail(403, '申请人已无此权限，请驳回申请')
       const body = JSON.parse(row.payload)
       if (row.kind === 'avatar_change') {
         const imageId = id(body.imageId)
@@ -56,14 +62,15 @@ workflows.patch('/requests/:id', roles('admin'), async (req, res) => {
           await db.run('DELETE FROM avatar_images WHERE id=? AND user_id=?', [Number(previous[1]), applicant.id])
         }
       } else if (row.kind === 'name_change') {
-        const table = applicant.role === 'student' ? 'students' : 'teachers'
-        await db.run(`UPDATE ${table} SET name=? WHERE user_id=?`, [string(body.name, '姓名', 80), applicant.id])
+        for (const table of ['teachers','students']) {
+          await db.run('UPDATE '+table+' SET name=? WHERE user_id=?',[string(body.name,'姓名',80),applicant.id])
+        }
       } else {
         const handler = row.kind === 'enrollment_remove' ? removeEnrollment : scheduleActions[row.kind]
         if (!handler) fail(400, '不支持的申请类型')
         // Run the same validated mutation within this transaction; approval is never an HTTP replay.
         const response = { headersSent: false, status() { return this }, json(value) { applied = value; this.headersSent = true; return this } }
-        await handler({ user: applicant, body, params: { id: row.target_id }, approved: true }, response)
+        await handler({ user: applicant, access, body, params: { id: row.target_id }, approved: true }, response)
       }
     }
     if (status === 'rejected' && row.kind === 'avatar_change') {
@@ -75,7 +82,7 @@ workflows.patch('/requests/:id', roles('admin'), async (req, res) => {
   })
   res.json({ success: true, ...result })
 })
-workflows.post('/users/:id/reset-password', roles('admin'), async (req, res) => {
+workflows.post('/users/:id/reset-password', permit('users:reset'), async (req, res) => {
   validatePassword(req.body.password)
   const hash = await bcrypt.hash(req.body.password, 12)
   await db.transaction(async () => {
@@ -94,7 +101,7 @@ workflows.post('/users/:id/reset-password', roles('admin'), async (req, res) => 
   })
   res.json({ success: true })
 })
-workflows.get('/student-candidates', roles('admin', 'teacher'), async (req, res) => {
+workflows.get('/student-candidates', permit('roster:enroll'), async (req, res) => {
   const q = typeof req.query.q === 'string' ? req.query.q.trim().slice(0, 64) : ''
   if (!q) return res.json({ items: [] })
   // Treat wildcard characters as literal input while supporting partial names/numbers.
@@ -106,10 +113,10 @@ workflows.get('/student-candidates', roles('admin', 'teacher'), async (req, res)
     ORDER BY s.student_no LIMIT 20`, [pattern, pattern])
   res.json({ items })
 })
-workflows.get('/notifications', roles('student'), async (req, res) => {
+workflows.get('/notifications', permit('notifications:read'), async (req, res) => {
   res.json({ items: await db.all('SELECT * FROM notifications WHERE user_id=? AND closed_at IS NULL ORDER BY id', [req.user.id]) })
 })
-workflows.patch('/notifications/:id/close', roles('student'), async (req, res) => {
+workflows.patch('/notifications/:id/close', permit('notifications:close'), async (req, res) => {
   const result = await db.run('UPDATE notifications SET closed_at=? WHERE id=? AND user_id=?', [now(), id(req.params.id), req.user.id])
   if (!result.affectedRows) fail(404, '通知不存在')
   res.json({ success: true })

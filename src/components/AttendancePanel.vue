@@ -1,9 +1,10 @@
 <script setup>
+import { can } from '@/auth.js'
 import { computed, ref, onMounted, onUnmounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import api, { downloadFile } from '@/api.js'
 import { dateKey, formatTime, statusNames } from '@/dashboard.js'
-const props = defineProps({ role: String, tasks: Array, records: Array })
+const props = defineProps({ tasks: Array, records: Array })
 const emit = defineEmits(['refresh'])
 const selected = ref(null), rows = ref([]), busy = ref(false), loading = ref(false), error = ref('')
 const manual = ref(false), members = ref([]), student = ref(null), status = ref('present'), reason = ref('')
@@ -11,7 +12,7 @@ const reviewRow = ref(null)
 const manualTask = ref(null), refreshing = ref(false), exporting = ref(null)
 const exportingCsv = ref(false)
 const adminTasks = ref([]), adminLoading = ref(false), adminError = ref('')
-const visibleTasks = computed(() => props.role === 'admin' ? adminTasks.value : props.tasks)
+const visibleTasks = computed(() => can('access:manage') ? adminTasks.value : props.tasks)
 const search = ref(''), filter = ref(''), updatedAt = ref(null)
 const filteredRows = computed(() => rows.value.filter(row => (!filter.value || row.status === filter.value || (filter.value === 'present' && row.status === 'manual'))
   && `${row.name} ${row.student_no}`.includes(search.value.trim())))
@@ -41,8 +42,8 @@ async function loadAdminTasks() {
   finally { adminLoading.value = false }
 }
 onMounted(() => {
-  if (props.role === 'admin') { loadAdminTasks(); return }
-  if (props.role !== 'teacher') return
+  if (can('access:manage')) { loadAdminTasks(); return }
+  if (!can('attendance:read')) return
   timer = setInterval(() => {
     if (!document.hidden && selected.value && live.value && !busy.value && !refreshing.value && !manual.value) view(selected.value, true)
   }, 5000)
@@ -91,6 +92,16 @@ async function exportClassCsv() {
   } catch (e) { ElMessage.error(`导出 CSV 失败：${e.message}`) }
   finally { exportingCsv.value = false }
 }
+async function changeStatus(task) {
+  if (busy.value) return
+  busy.value=true
+  try {
+    const status=task.status==='paused'?'active':'paused'
+    await api('/attendance-tasks/'+task.id,{method:'PATCH',body:JSON.stringify({status})})
+    ElMessage.success(status==='active'?'考勤已恢复':'考勤已暂停')
+    emit('refresh')
+  } catch(e){ElMessage.error(e.message)} finally {busy.value=false}
+}
 async function end(task) {
   try { await ElMessageBox.confirm('未签到学生将被记为缺勤；已记录的异常仍需人工复核。结束后无法重新开启。', '结束考勤', { type: 'warning' }) } catch { return }
   busy.value = true
@@ -127,12 +138,12 @@ async function save() {
 </script>
 <template>
   <el-card shadow="never">
-    <template #header><h2>{{ role === 'student' ? '个人考勤记录' : role === 'admin' ? '已结束考勤' : '考勤任务' }}</h2></template>
-    <div v-if="role === 'admin'" class="admin-attendance-actions">
+    <template #header><h2>{{ !can('attendance:read') ? '个人考勤记录' : can('access:manage') ? '已结束考勤' : '考勤任务' }}</h2></template>
+    <div v-if="can('access:manage')" class="admin-attendance-actions">
       <el-button :loading="adminLoading" @click="loadAdminTasks">刷新考勤</el-button>
       <el-alert v-if="adminError" :title="`加载考勤失败：${adminError}`" type="error" :closable="false" show-icon />
     </div>
-    <el-table v-if="role !== 'student'" v-loading="adminLoading" :data="visibleTasks" :empty-text="role === 'admin' ? '暂无已结束考勤' : '尚未发起考勤'">
+    <el-table v-if="can('attendance:read')" v-loading="adminLoading" :data="visibleTasks" :empty-text="can('access:manage') ? '暂无已结束考勤' : '尚未发起考勤'">
       <el-table-column prop="course_name" label="课程" min-width="140" />
       <el-table-column prop="class_name" label="教学班" min-width="120" />
       <el-table-column label="开始时间" min-width="160">
@@ -143,27 +154,29 @@ async function save() {
       </el-table-column>
       <el-table-column label="操作" min-width="190">
         <template #default="{ row }">
-          <el-button link type="primary" @click="view(row)">{{ role === 'teacher' ? '记录 / 复核' : '查看记录' }}</el-button>
-          <el-button v-if="row.status === 'ended' && row.end_reason === 'completed'" link type="primary" :disabled="exporting !== null" :loading="exporting === row.id" @click="exportReport(row)">导出 HTML</el-button>
-          <el-button v-else-if="role === 'teacher' && row.status !== 'ended'" link type="danger" :disabled="busy" @click="end(row)">结束</el-button>
+          <el-button v-if="can('attendance:records')" link type="primary" @click="view(row)">{{ can('attendance:review') ? '记录 / 复核' : '查看记录' }}</el-button>
+          <el-button v-if="can('attendance:status') && row.status!=='ended' && Date.parse(row.end_at)>Date.now()" link :disabled="busy" @click="changeStatus(row)">{{row.status==='paused'?'恢复':'暂停'}}</el-button>
+          <el-button v-if="can('attendance:export') && row.status === 'ended' && row.end_reason === 'completed'" link type="primary" :disabled="exporting !== null" :loading="exporting === row.id" @click="exportReport(row)">导出 HTML</el-button>
+          <el-button v-else-if="can('attendance:end') && row.status !== 'ended'" link type="danger" :disabled="busy" @click="end(row)">结束</el-button>
         </template>
       </el-table-column>
     </el-table>
-    <el-table v-if="role === 'student'" :data="records" empty-text="暂无考勤记录">
+    <h3 v-if="can('attendance:read') && can('student:records')">个人考勤记录</h3>
+    <el-table v-if="can('student:records')"  :data="records" empty-text="暂无考勤记录">
       <el-table-column prop="name" label="教学班" />
       <el-table-column label="状态"><template #default="{ row }"><el-tag :type="row.status === 'absent' ? 'danger' : ['late','exception'].includes(row.status) ? 'warning' : ['present','manual'].includes(row.status) ? 'success' : 'info'">{{ statusNames[row.status] }}</el-tag></template></el-table-column>
       <el-table-column label="记录时间"><template #default="{ row }">{{ row.checked_at ? dateKey(row.checked_at) + ' ' + formatTime(row.checked_at) : '—' }}</template></el-table-column>
     </el-table>
-    <el-dialog :model-value="role !== 'student' && !!selected" :title="role === 'teacher' ? '考勤记录与复核' : '考勤记录'" width="min(1100px, 96vw)" :close-on-click-modal="false" @close="selected = null; manual = false; version++; manualVersion++; refreshing = false; loading = false">
+    <el-dialog :model-value="can('attendance:read') && !!selected" :title="can('attendance:review') ? '考勤记录与复核' : '考勤记录'" width="min(1100px, 96vw)" :close-on-click-modal="false" @close="selected = null; manual = false; version++; manualVersion++; refreshing = false; loading = false">
     <template v-if="selected">
     <div class="record-heading">
       <h3>任务 #{{ selected.id }}，考勤记录</h3>
       <div class="record-actions">
         <el-button :disabled="loading" @click="view(selected)">刷新名单</el-button>
-        <el-button v-if="role === 'teacher'" :loading="exportingCsv" :disabled="exportingCsv" @click="exportClassCsv">
+        <el-button v-if="can('attendance:summary')" :loading="exportingCsv" :disabled="exportingCsv" @click="exportClassCsv">
           {{ exportingCsv ? '正在导出 CSV' : '导出本班考勤 CSV' }}
         </el-button>
-        <el-button v-if="role === 'teacher'" type="primary" plain :disabled="busy" @click="openManual()">人工登记 / 请假</el-button>
+        <el-button v-if="can('attendance:manual') && can('roster:read')" type="primary" plain :disabled="busy" @click="openManual()">人工登记 / 请假</el-button>
       </div>
     </div>
     <template v-if="selected">
@@ -172,7 +185,7 @@ async function save() {
       <div class="record-filters"><el-input v-model="search" placeholder="搜索姓名或学号" clearable aria-label="搜索学生" /><el-select v-model="filter" placeholder="全部状态" clearable aria-label="筛选签到状态"><el-option v-for="state in ['unrecorded','present','late','exception','absent','leave']" :key="state" :value="state" :label="statusNames[state]" /></el-select></div>
     </template>
     <el-alert v-if="error" type="error" :title="error" :closable="false"><template #default><el-button link @click="view(selected)">重试</el-button></template></el-alert>
-    <el-table  v-loading="loading" :data="filteredRows" empty-text="暂无考勤记录"><el-table-column prop="name" label="学生" min-width="130" /><el-table-column prop="student_no" label="学号" min-width="100" /><el-table-column label="状态" min-width="100"><template #default="{ row }"><el-tag :type="row.status === 'absent' ? 'danger' : ['late','exception'].includes(row.status) ? 'warning' : ['present','manual'].includes(row.status) ? 'success' : 'info'">{{ statusNames[row.status] }}</el-tag></template></el-table-column><el-table-column label="记录时间" min-width="160"><template #default="{ row }">{{ row.checked_at ? `${dateKey(row.checked_at)} ${formatTime(row.checked_at)}` : '—' }}</template></el-table-column><el-table-column v-if="role === 'teacher'" label="复核" width="90"><template #default="{ row }"><el-button v-if="row.id" link type="primary" :disabled="busy" @click="openManual(row)">复核</el-button><el-button v-else link type="primary" :disabled="busy" @click="openManual(null, row.student_id)">登记</el-button></template></el-table-column></el-table>
+    <el-table  v-loading="loading" :data="filteredRows" empty-text="暂无考勤记录"><el-table-column prop="name" label="学生" min-width="130" /><el-table-column prop="student_no" label="学号" min-width="100" /><el-table-column label="状态" min-width="100"><template #default="{ row }"><el-tag :type="row.status === 'absent' ? 'danger' : ['late','exception'].includes(row.status) ? 'warning' : ['present','manual'].includes(row.status) ? 'success' : 'info'">{{ statusNames[row.status] }}</el-tag></template></el-table-column><el-table-column label="记录时间" min-width="160"><template #default="{ row }">{{ row.checked_at ? `${dateKey(row.checked_at)} ${formatTime(row.checked_at)}` : '—' }}</template></el-table-column><el-table-column v-if="can('attendance:review') || can('attendance:manual')" label="复核" width="90"><template #default="{ row }"><el-button v-if="row.id && can('attendance:review')" link type="primary"  :disabled="busy" @click="openManual(row)">复核</el-button><el-button v-else-if="!row.id && can('attendance:manual') && can('roster:read')" link type="primary" :disabled="busy" @click="openManual(null, row.student_id)">登记</el-button></template></el-table-column></el-table>
     </template>
     </el-dialog>
     <el-dialog v-model="manual" :title="reviewRow ? '复核考勤记录' : '人工登记 / 请假'" width="min(480px, 94vw)" :close-on-click-modal="false"><el-form label-position="top"><el-form-item v-if="!reviewRow" label="学生" required><el-select v-model="student" placeholder="选择学生"><el-option v-for="m in members" :key="m.student_id" :value="m.student_id" :label="`${m.name} (${m.student_no})`" /></el-select></el-form-item><p v-else>{{ reviewRow.name }}，当前：{{ statusNames[reviewRow.status] }}</p><el-form-item label="登记状态"><el-select v-model="status"><el-option v-for="s in ['present', 'late', 'leave', 'absent', 'exception']" :key="s" :value="s" :label="statusNames[s]" /></el-select></el-form-item><el-form-item label="原因" required><el-input v-model="reason" type="textarea" maxlength="500" show-word-limit /></el-form-item></el-form><template #footer><el-button :disabled="busy" @click="manual = false">取消</el-button><el-button type="primary" :loading="busy" @click="save">保存记录</el-button></template></el-dialog>

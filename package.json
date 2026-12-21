@@ -17,6 +17,8 @@
     "test:integration": "node --test --test-concurrency=1 tests/avatar-upload.test.js",
     "test:e2e": "npm run build && node --test tests/e2e/avatar-browser.test.js",
     "test:e2e:real": "npm run build && node --env-file-if-exists=.env.test --test tests/e2e/avatar-browser.test.js",
+    "test:access": "node --test tests/access.test.js",
+    "test:e2e:access": "npm run build && node --test tests/e2e/access-browser.test.js",
     "test:regression": "npm test"
   },
   "dependencies": {

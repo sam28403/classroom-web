@@ -1,3 +1,5 @@
+import { attachDefaultRole } from './db/access-schema.js'
+import { effective } from './permissions.js'
 import { Router } from 'express'
 import bcrypt from 'bcryptjs'
 import svgCaptcha from 'svg-captcha'
@@ -5,7 +7,7 @@ import { promisify } from 'node:util'
 import db from './db/db.js'
 import { reservePersonnelNumber } from './db/personnel-numbers.js'
 import { recordRequestReview, submitRequest } from './requests.js'
-import { authenticate, audit, fail, string, roles, choice, id } from './http.js'
+import { authenticate, audit, fail, string, permit, choice, id } from './http.js'
 import { createAuthLimiter } from './auth-limits.js'
 import { captchaDigest, verifyCaptcha } from './captcha.js'
 import { login, refreshSession } from './login.js'
@@ -13,7 +15,7 @@ import { revokeUserSessions } from './session-policy.js'
 
 export { revokeUserSessions }
 export const cookieOptions = { path: '/', httpOnly: true, sameSite: 'lax', secure: process.env.COOKIE_SECURE === 'true' || process.env.NODE_ENV === 'production' }
-const publicUser = ({ id, username, role, avatar }) => ({ id, username, role, avatar })
+const publicUser = async ({ id, username, role, avatar }) => ({ id, username, role, avatar, access: await effective({id,role}) })
 const isDuplicateKey = error =>
   ['SQLITE_CONSTRAINT_UNIQUE', 'SQLITE_CONSTRAINT_PRIMARYKEY', 'ER_DUP_ENTRY'].includes(error.code)
 export function validatePassword(password, min = 8) {
@@ -48,6 +50,7 @@ export async function createUser(username, password, role, status = 'active', pr
         })
       }
     }
+    await attachDefaultRole(db, result.insertId, role)
     return result.insertId
   })
 }
@@ -141,9 +144,9 @@ auth.post([
   }
   const platform = /^\/android\/auth\/login\/?$/i.test(req.path) ? 'android' : 'web'
   const user = await login(req, username, password, platform)
-  res.json({ success: true, user: publicUser(user) })
+  res.json({ success: true, user: await publicUser(user) })
 })
-auth.get(['/auth/me', '/user/me'], authenticate, (req, res) => res.json({ user: publicUser(req.user) }))
+auth.get(['/auth/me', '/user/me'], authenticate, async (req, res) => res.json({ user: await publicUser(req.user) }))
 auth.post(['/auth/logout', '/user/logout'], async (req, res) => {
   if (req.session.userId) req.user = await db.get('SELECT id FROM users WHERE id=?', [req.session.userId])
   await db.run('DELETE FROM push_devices WHERE session_id=?', [req.sessionID])
@@ -154,7 +157,7 @@ auth.post(['/auth/logout', '/user/logout'], async (req, res) => {
 })
 auth.post('/auth/refresh', authenticate, async (req, res) => {
   const user = await refreshSession(req)
-  res.json({ success: true, user: publicUser(user) })
+  res.json({ success: true, user: await publicUser(user) })
 })
 auth.patch('/auth/password', authenticate, async (req, res) => {
   validatePassword(req.body.password)
@@ -173,10 +176,10 @@ auth.patch('/auth/password', authenticate, async (req, res) => {
   await promisify(req.session.destroy).call(req.session)
   res.clearCookie('connect.sid', cookieOptions).json({ success: true })
 })
-auth.get('/users', authenticate, roles('admin'), async (_req, res) => {
+auth.get('/users', authenticate, permit('users:read'), async (_req, res) => {
   res.json({ items: await db.all("SELECT id,username,role,status,created_at FROM users WHERE status<>'deleted' ORDER BY id") })
 })
-auth.patch('/users/:id', authenticate, roles('admin'), async (req, res) => {
+auth.patch('/users/:id', authenticate, permit('users:status'), async (req, res) => {
   const userId = id(req.params.id)
   const status = choice(req.body.status, ['active', 'disabled'])
   await db.transaction(async () => {

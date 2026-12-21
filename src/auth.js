@@ -1,8 +1,10 @@
+import { checkPermi } from './permission.js'
 import { ref } from 'vue'
 import api, { setUnauthorizedHandler } from './api.js'
 
 export const user = ref(null)
 export const loggingOut = ref(false)
+export const can = code => checkPermi([code], user.value?.access?.codes || [])
 let revision = 0
 
 export function setUser(value) {

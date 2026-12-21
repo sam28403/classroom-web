@@ -1,3 +1,4 @@
+import { access } from './access.js'
 import express from 'express'
 import session from 'express-session'
 import { randomBytes } from 'node:crypto'
@@ -35,6 +36,7 @@ app.use(session({
   cookie: { ...cookieOptions, maxAge: sessionAge },
 }))
 app.get('/api/health', (_req, res) => res.json({ ok: true }))
+app.use('/api/access', access)
 app.use('/api', auth, business, scheduling, workflows, faces, avatars, users, push)
 app.use('/api', (_req, res) => res.status(404).json({ message: '接口不存在' }))
 app.use(express.static(fileURLToPath(new URL('../dist', import.meta.url))))

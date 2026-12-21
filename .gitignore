@@ -23,3 +23,5 @@ dist/
 # Generated administrator credentials
 admin-credentials*.txt
 test-results/
+
+/state/

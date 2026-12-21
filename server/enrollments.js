@@ -28,7 +28,7 @@ export async function removeEnrollment(req, res) {
     if (row.status !== 'active') fail(409, '学生已不在教学班中')
     if (req.approved && row.revision !== req.body.revision) fail(409, '选课关系已变更，请重新申请')
     const person = await db.get('SELECT * FROM students WHERE id=?', [row.student_id])
-    if (req.user.role === 'teacher' && !req.approved) {
+    if (!req.approved && !req.access.codes.includes('access:manage')) {
       return submitRequest(req, 'enrollment_remove', row.id, {
         reason, revision: row.revision,
         student_no: person.student_no, student_name: person.name, class_name: classroom.name,

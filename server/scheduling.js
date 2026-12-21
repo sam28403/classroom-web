@@ -1,23 +1,23 @@
+import { classFilter, ensureProfile } from './teaching-scope.js'
 import { Router } from 'express'
 import { randomUUID } from 'node:crypto'
 import db from './db/db.js'
-import { authenticate, roles, ownedClass, id, string, fail, audit, now } from './http.js'
+import { authenticate, permit, ownedClass, id, string, fail, audit, now } from './http.js'
 import { submitRequest, notifyClass } from './requests.js'
 import { archiveTeachingClass } from './classroom-lifecycle.js'
 import { generateSessions } from '../shared/schedule.js'
 
 export const scheduling = Router()
 scheduling.use(authenticate)
-const teacher = roles('teacher', 'admin')
 export const scheduleActions = {}
 function action(kind, handler) { scheduleActions[kind] = handler; return handler }
-scheduling.post('/scheduled-courses/:id/cancel', teacher, action('course_cancel', async (req, res) => {
+scheduling.post('/scheduled-courses/:id/cancel', permit('schedule:cancel'), action('course_cancel', async (req, res) => {
   const reason = string(req.body.reason, '取消原因', 500)
   const result = await db.transaction(async () => {
     const c = await ownedClass(req, req.params.id)
     await db.get('SELECT id FROM teachers WHERE id=?' + db.lock, [c.teacher_id])
     if (c.status !== 'active') fail(409, '课程已经取消 / 归档')
-    if (req.user.role === 'teacher' && !req.approved) return submitRequest(req, 'course_cancel', c.id, { reason })
+    if (!req.approved && !req.access.codes.includes('access:manage')) return submitRequest(req, 'course_cancel', c.id, { reason })
     await archiveTeachingClass(c.id)
     await notifyClass(c.id, `课程已取消。原因：${reason}`)
     await audit(req, 'schedule.cancel', 'teaching_classes', c.id)
@@ -48,15 +48,15 @@ async function saveSessions(classId, sessions, teacherId, excludeId) {
     ])
   }
 }
-scheduling.get('/schedule', async (req, res) => {
-  let filter = '', params = []
-  if (req.user.role === 'teacher') { filter = ' WHERE t.user_id=?'; params = [req.user.id] }
-  if (req.user.role === 'student') { filter = " WHERE EXISTS (SELECT 1 FROM enrollments e JOIN students st ON st.id=e.student_id WHERE e.teaching_class_id=c.id AND e.status='active' AND st.user_id=?)"; params = [req.user.id] }
-  const classes = await db.all(`SELECT c.*,co.course_name,t.name AS teacher_name,p.english_name,p.schedule FROM teaching_classes c JOIN courses co ON co.id=c.course_id JOIN teachers t ON t.id=c.teacher_id LEFT JOIN course_plans p ON p.teaching_class_id=c.id${filter} ORDER BY c.id DESC`, params)
+scheduling.get('/schedule', permit('schedule:read'), async (req, res) => {
+  const {sql,params}=classFilter(req,true)
+  const filter=' WHERE '+sql
+  const managed=classFilter(req)
+  const classes = await db.all(`SELECT c.*,(${managed.sql}) AS managed,co.course_name,t.name AS teacher_name,p.english_name,p.schedule FROM teaching_classes c JOIN courses co ON co.id=c.course_id JOIN teachers t ON t.id=c.teacher_id LEFT JOIN course_plans p ON p.teaching_class_id=c.id${filter} ORDER BY c.id DESC`, [...managed.params,...params])
   const sessions = await db.all(`SELECT s.* FROM course_sessions s JOIN teaching_classes c ON c.id=s.teaching_class_id JOIN teachers t ON t.id=c.teacher_id${filter} ORDER BY s.start_at`, params)
-  res.json({ classes: classes.map((c) => ({ ...c, schedule: c.schedule ? JSON.parse(c.schedule) : null })), sessions })
+  res.json({ classes: classes.map((c) => ({ ...c, managed:Boolean(Number(c.managed)), schedule: c.schedule ? JSON.parse(c.schedule) : null })), sessions })
 })
-scheduling.post('/scheduled-courses/:id/students', teacher, async (req, res) => {
+scheduling.post('/scheduled-courses/:id/students', permit('roster:enroll'), async (req, res) => {
   const c = await ownedClass(req, req.params.id)
   if (c.status !== 'active') fail(409, '教学班已归档')
   const number = string(req.body.student_no, '学号', 64)
@@ -72,12 +72,11 @@ scheduling.post('/scheduled-courses/:id/students', teacher, async (req, res) => 
   })
   res.status(201).json({ success: true })
 })
-scheduling.post('/scheduled-courses', roles('teacher'), action('course_create', async (req, res) => {
+scheduling.post('/scheduled-courses', permit('schedule:create'), action('course_create', async (req, res) => {
   const data = validated(req.body)
-  if (req.user.role === 'teacher' && !req.approved) return res.status(202).json(await submitRequest(req, 'course_create', 0, req.body))
+  if (!req.approved && !req.access.codes.includes('access:manage')) return res.status(202).json(await submitRequest(req, 'course_create', 0, req.body))
   const result = await db.transaction(async () => {
-    const t = await db.get('SELECT id FROM teachers WHERE user_id=?' + db.lock, [req.user.id])
-    if (!t) fail(403, '教师资料不存在')
+    const t = await ensureProfile(db, req.user.id, true)
     const course = await db.run('INSERT INTO courses(course_code,course_name) VALUES (?,?)', [randomUUID(), data.name])
     const c = await db.run('INSERT INTO teaching_classes(course_id,teacher_id,term,name) VALUES (?,?,?,?)', [course.insertId, t.id, data.term, data.className])
     await db.run('INSERT INTO course_plans(teaching_class_id,english_name,schedule) VALUES (?,?,?)', [c.insertId, data.english, JSON.stringify(req.body.schedule)])
@@ -87,13 +86,13 @@ scheduling.post('/scheduled-courses', roles('teacher'), action('course_create', 
   })
   res.status(201).json({ id: result })
 }))
-scheduling.put('/scheduled-courses/:id', teacher, action('course_update', async (req, res) => {
+scheduling.put('/scheduled-courses/:id', permit('schedule:edit'), action('course_update', async (req, res) => {
   const data = validated(req.body)
   const reason = string(req.body.reason, '调课原因', 500)
   const result = await db.transaction(async () => {
     const c = await ownedClass(req, req.params.id)
     if (c.status !== 'active') fail(409, '教学班已归档')
-    if (req.user.role === 'teacher' && !req.approved) return submitRequest(req, 'course_update', c.id, req.body)
+    if (!req.approved && !req.access.codes.includes('access:manage')) return submitRequest(req, 'course_update', c.id, req.body)
     await db.get('SELECT id FROM teachers WHERE id=?' + db.lock, [c.teacher_id])
     const cutoff = now()
     const previous = await db.all(`SELECT original_start FROM course_sessions
@@ -121,7 +120,7 @@ scheduling.put('/scheduled-courses/:id', teacher, action('course_update', async 
   })
   res.status(result?.requiresApproval ? 202 : 200).json(result || { success: true })
 }))
-scheduling.patch('/course-sessions/:id', teacher, action('session_update', async (req, res) => {
+scheduling.patch('/course-sessions/:id', permit('schedule:reschedule'), action('session_update', async (req, res) => {
   let sessions
   try { sessions = generateSessions({ ...req.body, repeat: 'once' }) } catch (error) { fail(400, error.message) }
   const reason = string(req.body.reason, '调课原因', 500)
@@ -131,7 +130,7 @@ scheduling.patch('/course-sessions/:id', teacher, action('session_update', async
     const c = await ownedClass(req, s.teaching_class_id)
     await db.get('SELECT id FROM teachers WHERE id=?' + db.lock, [c.teacher_id])
     if (c.status !== 'active' || s.start_at <= now() || sessions[0].start_at <= now()) fail(409, '只能调整尚未开始的有效课程')
-    if (req.user.role === 'teacher' && !req.approved) return submitRequest(req, 'session_update', s.id, req.body)
+    if (!req.approved && !req.access.codes.includes('access:manage')) return submitRequest(req, 'session_update', s.id, req.body)
     await saveSessions(c.id, sessions.map((v) => ({ ...v, reason })), c.teacher_id, s.id)
     await notifyClass(c.id, `课次已调整至 ${new Date(Date.parse(sessions[0].start_at) + 8 * 3600000).toISOString().slice(0, 16).replace('T', ' ')}，地点：${sessions[0].location}。原因：${reason}`)
     await audit(req, 'schedule.reschedule', 'course_sessions', s.id)

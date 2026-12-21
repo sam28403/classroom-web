@@ -1,3 +1,4 @@
+import { classFilter } from './teaching-scope.js'
 import { Router } from 'express'
 import db from './db/db.js'
 import { renderAttendanceReport } from './attendance-report.js'
@@ -6,14 +7,10 @@ import { queueAttendancePush } from './push.js'
 import { archiveTeachingClass } from './classroom-lifecycle.js'
 import { listEnrollments, removeEnrollment } from './enrollments.js'
 import { listStudentCandidates, addStudents } from './student-enrollment.js'
-import { authenticate, roles, student, ownedClass, id, string, choice, fail, audit, now } from './http.js'
+import { authenticate, authorize, permit, student, ownedClass, id, string, choice, fail, audit, now } from './http.js'
 
 export const business = Router()
 business.use(authenticate)
-const admin = roles('admin')
-const teacher = roles('teacher')
-const attendanceReader = roles('teacher', 'admin')
-const learner = roles('student')
 const statuses = ['present', 'late', 'absent', 'leave', 'exception', 'manual']
 const credit = (value) => {
   if (typeof value !== 'number' || !Number.isFinite(value) || value < 0 || value > 100) fail(400, '学分须为 0–100 的数字')
@@ -34,37 +31,36 @@ async function mutation(req, action, type, fn) {
     return result
   })
 }
-business.get('/courses', roles('admin', 'teacher'), async (_req, res) => res.json({ items: await db.all('SELECT * FROM courses ORDER BY id') }))
-business.post('/courses', admin, async (req, res) => {
+business.get('/courses', permit('courses:catalog'), async (_req, res) => res.json({ items: await db.all('SELECT * FROM courses ORDER BY id') }))
+business.post('/courses', permit('courses:create'), async (req, res) => {
   const result = await mutation(req, 'create', 'courses', () => db.run('INSERT INTO courses(course_code,course_name,credit) VALUES (?,?,?)',
     [string(req.body.course_code, '课程编号', 64), string(req.body.course_name, '课程名称'), credit(req.body.credit ?? 0)]))
   res.status(201).json({ id: result.insertId })
 })
-business.patch('/courses/:id', admin, async (req, res) => {
+business.patch('/courses/:id', permit('courses:edit'), async (req, res) => {
   const row = await db.get('SELECT * FROM courses WHERE id=?', [id(req.params.id)])
   if (!row) fail(404, '课程不存在')
   await mutation(req, 'update', 'courses', () => db.run('UPDATE courses SET course_code=?,course_name=?,credit=?,status=? WHERE id=?',
     [string(req.body.course_code ?? row.course_code, '课程编号', 64), string(req.body.course_name ?? row.course_name, '课程名称'), credit(req.body.credit ?? row.credit), choice(req.body.status ?? row.status, ['active', 'archived']), row.id]))
   res.json({ success: true })
 })
-business.delete('/courses/:id', admin, async (req, res) => {
+business.delete('/courses/:id', permit('courses:archive'), async (req, res) => {
   if (!await db.get('SELECT id FROM courses WHERE id=?', [id(req.params.id)])) fail(404, '课程不存在')
   await mutation(req, 'archive', 'courses', () => db.run("UPDATE courses SET status='archived' WHERE id=?", [id(req.params.id)]))
   res.json({ success: true })
 })
-business.get('/teaching-classes', async (req, res) => {
+business.get('/teaching-classes', permit('classes:read'), async (req, res) => {
   let sql = 'SELECT c.*,co.course_name,t.name AS teacher_name FROM teaching_classes c JOIN courses co ON co.id=c.course_id JOIN teachers t ON t.id=c.teacher_id'
-  const params = []
-  if (req.user.role === 'teacher') { sql += ' WHERE t.user_id=?'; params.push(req.user.id) }
-  if (req.user.role === 'student') { sql += " JOIN enrollments e ON e.teaching_class_id=c.id JOIN students s ON s.id=e.student_id WHERE s.user_id=? AND e.status='active'"; params.push(req.user.id) }
+  const {sql:where,params}=classFilter(req,true)
+  sql+=' WHERE '+where
   res.json({ items: await db.all(sql + ' ORDER BY c.id', params) })
 })
-business.post('/teaching-classes', admin, async (req, res) => {
+business.post('/teaching-classes', permit('classes:create'), async (req, res) => {
   const result = await mutation(req, 'create', 'teaching_classes', () => db.run('INSERT INTO teaching_classes(course_id,teacher_id,term,name) VALUES (?,?,?,?)',
     [id(req.body.course_id), id(req.body.teacher_id), string(req.body.term, '学期', 64), string(req.body.name, '教学班名称')]))
   res.status(201).json({ id: result.insertId })
 })
-business.patch('/teaching-classes/:id', admin, async (req, res) => {
+business.patch('/teaching-classes/:id', permit('classes:edit'), async (req, res) => {
   const row = await db.get('SELECT * FROM teaching_classes WHERE id=?', [id(req.params.id)])
   if (!row) fail(404, '教学班不存在')
   await mutation(req, 'update', 'teaching_classes', async () => {
@@ -77,17 +73,18 @@ business.patch('/teaching-classes/:id', admin, async (req, res) => {
   })
   res.json({ success: true })
 })
-business.delete('/teaching-classes/:id', admin, async (req, res) => {
+business.delete('/teaching-classes/:id', permit('classes:archive'), async (req, res) => {
   if (!await db.get('SELECT id FROM teaching_classes WHERE id=?', [id(req.params.id)])) fail(404, '教学班不存在')
   await mutation(req, 'archive', 'teaching_classes', () => archiveTeachingClass(id(req.params.id)))
   res.json({ success: true })
 })
-business.get('/teaching-classes/:id/student-candidates', roles('admin', 'teacher'), listStudentCandidates)
-business.post('/teaching-classes/:id/enrollments/batch', roles('admin', 'teacher'), addStudents)
-business.get('/teaching-classes/:id/enrollments', roles('admin', 'teacher'), listEnrollments)
-business.delete('/enrollments/:id', roles('admin', 'teacher'), removeEnrollment)
-business.post('/teaching-classes/:id/enrollments', roles('admin', 'teacher'), async (req, res) => {
-  if (req.user.role === 'teacher') await ownedClass(req, req.params.id)
+business.get('/teaching-classes/:id/student-candidates', permit('roster:enroll'), listStudentCandidates)
+business.post('/teaching-classes/:id/enrollments/batch', permit('roster:enroll'), addStudents)
+business.get('/teaching-classes/:id/enrollments', permit('roster:read'), listEnrollments)
+business.delete('/enrollments/:id', permit('roster:remove'), removeEnrollment)
+business.post('/teaching-classes/:id/enrollments', permit('roster:enroll'), async (req, res) => {
+  const classroom = await ownedClass(req, req.params.id)
+  if (classroom.status !== 'active') fail(409, '教学班已归档')
   const result = await mutation(req, 'enroll', 'enrollments', async () => {
     const learner = await db.get(`SELECT s.id FROM students s JOIN users u ON u.id=s.user_id
       WHERE s.id=? AND u.status='active'` + db.lock, [id(req.body.student_id)])
@@ -96,11 +93,16 @@ business.post('/teaching-classes/:id/enrollments', roles('admin', 'teacher'), as
   })
   res.status(201).json({ id: result.insertId })
 })
-business.patch('/enrollments/:id', roles('admin', 'teacher'), async (req, res) => {
-  if (req.body.status === 'withdrawn') return removeEnrollment(req, res)
+business.patch('/enrollments/:id', async (req, res) => {
+  if (req.body.status === 'withdrawn') {
+    await authorize(req,'roster:remove')
+    return removeEnrollment(req, res)
+  }
+  await authorize(req,'roster:status')
   const row = await db.get('SELECT * FROM enrollments WHERE id=?', [id(req.params.id)])
   if (!row) fail(404, '选课关系不存在')
-  if (req.user.role === 'teacher') await ownedClass(req, row.teaching_class_id)
+  const classroom = await ownedClass(req, row.teaching_class_id)
+  if (classroom.status !== 'active') fail(409, '教学班已归档')
   await mutation(req, 'update', 'enrollments', async () => {
     const status = choice(req.body.status, ['active', 'withdrawn'])
     if (status === 'active') {
@@ -112,7 +114,7 @@ business.patch('/enrollments/:id', roles('admin', 'teacher'), async (req, res) =
   })
   res.json({ success: true })
 })
-business.post('/attendance-tasks', teacher, async (req, res) => {
+business.post('/attendance-tasks', permit('attendance:create'), async (req, res) => {
   const classroom = await ownedClass(req, req.body.teaching_class_id)
   if (classroom.status !== 'active') fail(409, '教学班已归档')
   const start = date(req.body.start_at), late = date(req.body.late_at), end = date(req.body.end_at)
@@ -129,13 +131,13 @@ business.post('/attendance-tasks', teacher, async (req, res) => {
   })
   res.status(201).json({ id: result.insertId })
 })
-business.get('/attendance-tasks', attendanceReader, async (req, res) => {
-  const isAdmin = req.user.role === 'admin'
-  const filter = isAdmin ? "a.status='ended'" : 't.user_id=?'
+business.get('/attendance-tasks', permit('attendance:read'), async (req, res) => {
+  const {sql:filter,params}=req.access.codes.includes('access:manage')
+    ? {sql:"a.status='ended'",params:[]} : classFilter(req)
   const items = await db.all(`SELECT a.*,c.name AS class_name,k.course_name
     FROM attendance_tasks a JOIN teaching_classes c ON c.id=a.teaching_class_id
     JOIN courses k ON k.id=c.course_id JOIN teachers t ON t.id=c.teacher_id
-    WHERE ${filter} ORDER BY a.id DESC`, isAdmin ? [] : [req.user.id])
+    WHERE ${filter} ORDER BY a.id DESC`, params)
   res.json({ items })
 })
 export async function taskForTeacher(req, taskId) {
@@ -144,7 +146,7 @@ export async function taskForTeacher(req, taskId) {
   await ownedClass(req, task.teaching_class_id)
   return task
 }
-business.post('/attendance-tasks/:id/end', teacher, async (req, res) => {
+business.post('/attendance-tasks/:id/end', permit('attendance:end'), async (req, res) => {
   await taskForTeacher(req, req.params.id)
   await mutation(req, 'end', 'attendance_tasks', async () => {
     const task = await db.get('SELECT * FROM attendance_tasks WHERE id=?' + db.lock, [id(req.params.id)])
@@ -157,7 +159,7 @@ business.post('/attendance-tasks/:id/end', teacher, async (req, res) => {
   })
   res.json({ success: true })
 })
-business.patch('/attendance-tasks/:id', teacher, async (req, res) => {
+business.patch('/attendance-tasks/:id', permit('attendance:status'), async (req, res) => {
   await taskForTeacher(req, req.params.id)
   const status = choice(req.body.status, ['active', 'paused'])
   await mutation(req, 'status', 'attendance_tasks', async () => {
@@ -167,7 +169,7 @@ business.patch('/attendance-tasks/:id', teacher, async (req, res) => {
   })
   res.json({ success: true })
 })
-business.get('/attendance-tasks/available', learner, async (req, res) => {
+business.get('/attendance-tasks/available', permit('student:available'), async (req, res) => {
   const s = await student(req), time = now()
   res.json({ items: await db.all(`SELECT t.*,c.name FROM attendance_tasks t JOIN teaching_classes c ON c.id=t.teaching_class_id
     JOIN enrollments e ON e.teaching_class_id=t.teaching_class_id
@@ -175,7 +177,7 @@ business.get('/attendance-tasks/available', learner, async (req, res) => {
     AND NOT EXISTS (SELECT 1 FROM attendance_records r WHERE r.task_id=t.id AND r.student_id=e.student_id)
     ORDER BY t.start_at`, [s.id, time, time]) })
 })
-business.get('/attendance/me', learner, async (req, res) => {
+business.get('/attendance/me', permit('student:records'), async (req, res) => {
   const s = await student(req)
   res.json({ items: await db.all('SELECT r.*,t.teaching_class_id,c.name FROM attendance_records r JOIN attendance_tasks t ON t.id=r.task_id JOIN teaching_classes c ON c.id=t.teaching_class_id WHERE r.student_id=? ORDER BY r.id DESC', [s.id]) })
 })
@@ -191,15 +193,15 @@ async function attendanceRows(taskId) {
       WHERE t.id=? AND t.status<>'ended' AND e.student_id=s.id AND e.status='active')
     ORDER BY s.student_no,s.id`, [taskId, taskId])
 }
-business.get('/attendance-tasks/:id/records', attendanceReader, async (req, res) => {
+business.get('/attendance-tasks/:id/records', permit('attendance:records'), async (req, res) => {
   const task = await taskForTeacher(req, req.params.id)
-  if (req.user.role === 'admin') requireEnded(task)
+  if (req.access.codes.includes('access:manage')) requireEnded(task)
   const items = await attendanceRows(task.id)
   const counts = {}
   for (const row of items) { row.task_id = task.id; counts[row.status] = (counts[row.status] || 0) + 1 }
   res.json({ items, total: items.length, counts })
 })
-business.get('/attendance-tasks/:id/report.html', attendanceReader, async (req, res) => {
+business.get('/attendance-tasks/:id/report.html', permit('attendance:export'), async (req, res) => {
   const task = await taskForTeacher(req, req.params.id)
   requireEnded(task)
   if (task.end_reason !== 'completed') {
@@ -214,7 +216,7 @@ business.get('/attendance-tasks/:id/report.html', attendanceReader, async (req, 
   res.set('Content-Security-Policy', "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'")
   res.attachment(`attendance-${task.id}.html`).send(html)
 })
-business.patch('/attendance-records/:id/review', teacher, async (req, res) => {
+business.patch('/attendance-records/:id/review', permit('attendance:review'), async (req, res) => {
   const after = choice(req.body.status, statuses), reason = string(req.body.reason, '复核原因', 500)
   await mutation(req, 'review', 'attendance_records', async () => {
     const row = await db.get('SELECT * FROM attendance_records WHERE id=?' + db.lock, [id(req.params.id)])
@@ -225,14 +227,14 @@ business.patch('/attendance-records/:id/review', teacher, async (req, res) => {
   })
   res.json({ success: true })
 })
-business.get('/attendance-records/:id/reviews', teacher, async (req, res) => {
+business.get('/attendance-records/:id/reviews', permit('attendance:review'), async (req, res) => {
   const row = await db.get('SELECT task_id FROM attendance_records WHERE id=?', [id(req.params.id)])
   if (!row) fail(404, '考勤记录不存在')
   await taskForTeacher(req, row.task_id)
   res.json({ items: await db.all('SELECT * FROM review_records WHERE attendance_record_id=? ORDER BY id', [id(req.params.id)]) })
 })
 // Explicit non-biometric alternative, including leave approval and make-up attendance.
-business.post('/attendance-tasks/:id/manual', teacher, async (req, res) => {
+business.post('/attendance-tasks/:id/manual', permit('attendance:manual'), async (req, res) => {
   const task = await taskForTeacher(req, req.params.id), studentId = id(req.body.student_id)
   const status = choice(req.body.status || 'manual', statuses), reason = string(req.body.reason, '登记原因', 500)
   const result = await mutation(req, 'manual', 'attendance_records', async () => {
@@ -250,7 +252,7 @@ business.post('/attendance-tasks/:id/manual', teacher, async (req, res) => {
   })
   res.status(result.updated ? 200 : 201).json({ id: result.insertId })
 })
-business.get('/reports/teaching-classes/:id', teacher, async (req, res) => {
+business.get('/reports/teaching-classes/:id', permit('attendance:summary'), async (req, res) => {
   await ownedClass(req, req.params.id)
   const items = await db.all('SELECT r.*,s.student_no,s.name FROM attendance_records r JOIN attendance_tasks t ON t.id=r.task_id JOIN students s ON s.id=r.student_id WHERE t.teaching_class_id=? ORDER BY r.task_id,r.student_id', [id(req.params.id)])
   const counts = Object.fromEntries(statuses.map((s) => [s, items.filter((r) => r.status === s).length]))
@@ -264,9 +266,13 @@ business.get('/reports/teaching-classes/:id', teacher, async (req, res) => {
   const denominator = items.length - counts.leave
   res.json({ counts, total: items.length, attendanceRate: denominator ? (counts.present + counts.late + counts.manual) / denominator : null, items })
 })
-business.get('/audit-logs', admin, async (req, res) => {
+business.get('/audit-logs', permit('audit:read'), async (req, res) => {
   const limit = Math.min(Number(req.query.limit) || 100, 500)
   if (!Number.isInteger(limit) || limit < 1) fail(400, 'limit 不合法')
   const before = req.query.before ? id(req.query.before) : Number.MAX_SAFE_INTEGER
-  res.json({ items: await db.all(`SELECT * FROM audit_logs WHERE id<? ORDER BY id DESC LIMIT ${limit}`, [before]) })
+  const filter=String(req.query.search||'').trim().slice(0,80)
+  const match=filter ? ' AND (u.username LIKE ? OR a.action LIKE ? OR a.resource_type LIKE ? OR a.resource_id LIKE ?)' : ''
+  const params=filter ? [before,...Array(4).fill('%'+filter+'%')] : [before]
+  const items=await db.all('SELECT a.*,u.username AS actor FROM audit_logs a LEFT JOIN users u ON u.id=a.actor_id WHERE a.id<?'+match+' ORDER BY a.id DESC LIMIT '+limit,params)
+  res.json({items})
 })

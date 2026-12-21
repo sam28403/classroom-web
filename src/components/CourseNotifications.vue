@@ -1,4 +1,5 @@
 <script setup>
+import { can } from '@/auth.js'
 import { onMounted, onUnmounted } from 'vue'
 import { ElNotification, ElMessage } from 'element-plus'
 import api from '@/api.js'
@@ -28,6 +29,7 @@ async function poll() {
       const handle = ElNotification({ title: isAttendance(item) ? '考勤通知' : '课程变更通知', message, position: 'bottom-right', duration: 0, showClose: true,
         onClose: async () => {
           if (disposed || shown.get(item.id) !== handle) return
+          if (!can('notifications:close')) return
           try { await api(`/notifications/${item.id}/close`, { method: 'PATCH' }) } catch (e) { ElMessage.error(`通知关闭未保存：${e.message}`) }
           if (shown.get(item.id) === handle) shown.delete(item.id)
           poll()

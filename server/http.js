@@ -1,3 +1,4 @@
+import { effective, allows } from './permissions.js'
 import db from './db/db.js'
 import { resetPending } from './session-policy.js'
 
@@ -34,9 +35,17 @@ export async function authenticate(req, _res, next) {
   }
   next()
 }
-export const roles = (...allowed) => (req, _res, next) => {
+export async function authorize(req, code) {
   if (!req.user) fail(401, '请先登录', 'UNAUTHENTICATED')
-  if (!allowed.includes(req.user.role)) fail(403, '没有操作权限', 'FORBIDDEN')
+  const access = await effective(req.user)
+  req.access = access
+  if (!allows(access, code)) {
+    await audit(req, 'permission.denied', 'permissions', code, 'denied')
+    fail(403, '无此权限', 'FORBIDDEN')
+  }
+}
+export const permit = code => async (req, _res, next) => {
+  await authorize(req, code)
   next()
 }
 export async function student(req) {
@@ -47,6 +56,9 @@ export async function student(req) {
 export async function ownedClass(req, classId) {
   const row = await db.get('SELECT c.*,t.user_id AS teacher_user_id FROM teaching_classes c JOIN teachers t ON t.id=c.teacher_id WHERE c.id=?', [id(classId)])
   if (!row) fail(404, '教学班不存在')
-  if (req.user.role !== 'admin' && row.teacher_user_id !== req.user.id) fail(403, '只能操作本人教学班')
+  if (!req.access?.codes.includes('access:manage') && row.teacher_user_id !== req.user.id) {
+    const grant = await db.get('SELECT class_id FROM rbac_class_grants WHERE user_id=? AND class_id=?',[req.user.id,row.id])
+    if (!grant) fail(403, '只能操作本人任教或获授权的教学班')
+  }
   return row
 }
