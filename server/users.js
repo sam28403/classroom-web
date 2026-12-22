@@ -11,11 +11,15 @@ users.use(['/students', '/teachers', '/users', '/groups'], authenticate, roles('
 
 users.get('/groups', async (req, res) => {
   const userId = req.query.user_id === undefined ? null : id(req.query.user_id)
-  const items = await db.all(`SELECT g.id,g.name,COUNT(m.user_id) AS member_count,
+  const items = await db.all(`SELECT g.id,g.name,g.review_names,COUNT(m.user_id) AS member_count,
     MAX(CASE WHEN m.user_id=? THEN 1 ELSE 0 END) AS joined
     FROM additional_groups g LEFT JOIN group_members m ON m.group_id=g.id
-    GROUP BY g.id,g.name ORDER BY g.id`, [userId])
-  res.json({ items: items.map(group => ({ ...group, joined: Boolean(group.joined) })) })
+    GROUP BY g.id,g.name,g.review_names ORDER BY g.id`, [userId])
+  const exports = await db.all('SELECT group_id,teaching_class_id FROM group_attendance_exports ORDER BY teaching_class_id')
+  res.json({ items: items.map(group => ({
+    ...group, joined: Boolean(group.joined), review_names: Boolean(group.review_names),
+    attendance_class_ids: exports.filter(grant => grant.group_id === group.id).map(grant => grant.teaching_class_id),
+  })) })
 })
 
 users.post('/groups', async (req, res) => {
@@ -27,6 +31,27 @@ users.post('/groups', async (req, res) => {
     return insertId
   })
   res.status(201).json({ id: groupId })
+})
+
+users.put('/groups/:id/permissions', async (req, res) => {
+  const groupId = id(req.params.id)
+  const { review_names, attendance_class_ids } = req.body
+  if (Object.keys(req.body).some(key => !['review_names', 'attendance_class_ids'].includes(key)) ||
+      typeof review_names !== 'boolean' || !Array.isArray(attendance_class_ids)) {
+    fail(400, '仅支持姓名审核和指定教学班的考勤 HTML 导出权限')
+  }
+  const classIds = [...new Set(attendance_class_ids.map(id))]
+  await db.transaction(async () => {
+    if (!await db.get('SELECT id FROM additional_groups WHERE id=?' + db.lock, [groupId])) fail(404, '附加组不存在')
+    await db.run('UPDATE additional_groups SET review_names=? WHERE id=?', [Number(review_names), groupId])
+    await db.run('DELETE FROM group_attendance_exports WHERE group_id=?', [groupId])
+    for (const classId of classIds) {
+      if (!await db.get('SELECT id FROM teaching_classes WHERE id=?', [classId])) fail(400, '授权的教学班不存在')
+      await db.run('INSERT INTO group_attendance_exports(group_id,teaching_class_id) VALUES (?,?)', [groupId, classId])
+    }
+    await audit(req, 'group.permissions', 'additional_groups', groupId)
+  })
+  res.json({ success: true })
 })
 
 users.delete('/groups/:id', async (req, res) => {

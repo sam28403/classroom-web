@@ -4,7 +4,7 @@ import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import api from '@/api.js'
 import { dateKey, formatTime } from '@/dashboard.js'
-const props = defineProps({ admin: Boolean, requests: { type: Array, default: null }, title: String })
+const props = defineProps({ admin: Boolean, nameReview: Boolean, requests: { type: Array, default: null }, title: String })
 const router = useRouter()
 const emit = defineEmits(['changed'])
 const items = ref([]), busy = ref(false), selected = ref(null)
@@ -37,7 +37,7 @@ function formatTimestamp(value) {
   return value ? `${dateKey(value)} ${formatTime(value)}` : '—'
 }
 const states = { pending: '待审核', approved: '已批准', rejected: '已拒绝' }
-async function load() { if (props.requests !== null) return; try { items.value = (await api('/requests')).items } catch (e) { ElMessage.error(e.message) } }
+async function load() { if (props.requests !== null) return; try { items.value = (await api(props.nameReview ? '/requests/name-review' : '/requests')).items } catch (e) { items.value = []; selected.value = null; ElMessage.error(e.message) } }
 function refresh() { if (props.requests !== null) emit('changed'); else load() }
 async function review(row, status) {
   let note
@@ -71,7 +71,7 @@ defineExpose({ load })
       <el-table-column label="操作" min-width="200">
         <template #default="{ row }">
           <el-button link @click="selected = row">查看详情</el-button>
-          <template v-if="admin && row.status === 'pending'">
+          <template v-if="(admin || (nameReview && row.kind === 'name_change')) && row.status === 'pending'">
             <el-button
               v-if="row.kind === 'password_reset'"
               link type="primary"

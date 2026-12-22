@@ -250,6 +250,23 @@ test('additional groups are independent of identity, enrollment and live Android
   const instructor = (await teacher.request('/auth/me')).user
   const active = await teacher.request('/attendance-tasks', 'POST', taskBody(), 201)
   const report = `/attendance-tasks/${taskId}/report.html`
+  const stranger = (await outsider.request('/auth/me')).user
+  const otherTeacher = (await other.request('/profile')).profile
+  const course = await admin.request('/courses', 'POST', { course_code: 'RBAC201', course_name: '授权测试用课程', credit: 1 }, 201)
+  const outsideClass = await admin.request('/teaching-classes', 'POST', {
+    course_id: course.id, teacher_id: otherTeacher.id, term: '2026秋', name: '非授权班',
+  }, 201)
+  const outsideTask = await other.request('/attendance-tasks', 'POST', { ...taskBody(), teaching_class_id: outsideClass.id }, 201)
+  await other.request(`/attendance-tasks/${outsideTask.id}/end`, 'POST', {})
+  const outsideReport = `/attendance-tasks/${outsideTask.id}/report.html`
+  const archived = await db.run(`INSERT INTO attendance_tasks(teaching_class_id,start_at,late_at,end_at,status,end_reason)
+    VALUES (?,'2025-01-01','2025-01-02','2025-01-03','ended','archived')`, [classId])
+  const selfRequest = await learner.request('/profile/name-request', 'POST', { name: '本人申请' }, 202)
+  const nameRequest = await outsider.request('/profile/name-request', 'POST', { name: '同学甲' }, 202)
+  const reviewPath = request => `/requests/${request.requestId}`
+  const decision = { status: 'approved', note: '已核实' }
+  const avatarRequest = await db.run(`INSERT INTO change_requests(user_id,kind,target_id,payload,created_at)
+    VALUES (?,'avatar_change',?,'{}',?)`, [stranger.id, stranger.id, new Date().toISOString()])
   const snapshot = async () => ({
     student: await learner.request('/auth/me'),
     teacher: await teacher.request('/auth/me'),
@@ -269,6 +286,16 @@ test('additional groups are independent of identity, enrollment and live Android
   const create = name => admin.request('/groups', 'POST', { name }, 201)
   const a = await create('A')
   const b = await create('B')
+  const grant = { review_names: true, attendance_class_ids: [classId] }
+  const configure = (group, value = grant, status = 200) =>
+    admin.request(`/groups/${group.id}/permissions`, 'PUT', value, status)
+  await learner.request(report, 'GET', undefined, 403)
+  await learner.request(reviewPath(nameRequest), 'PATCH', decision, 403)
+  await configure(a, { ...grant, admin: true }, 400)
+  await configure(a)
+  await configure(b)
+  assert.deepEqual(await learner.request('/group-access'), { review_names: false, attendance_class_ids: [] })
+  await configure(a, { review_names: false, attendance_class_ids: [999999] }, 400)
   const member = (group, user) => `/groups/${group.id}/members/${user.id}`
   const joined = async user => {
     const { items } = await admin.request('/groups?user_id=' + user.id)
@@ -277,6 +304,7 @@ test('additional groups are independent of identity, enrollment and live Android
   for (const person of [learner, teacher]) {
     await person.request('/groups', 'GET', undefined, 403)
     await person.request('/groups', 'POST', { name: 'X' }, 403)
+    await person.request(`/groups/${a.id}/permissions`, 'PUT', grant, 403)
     await person.request(member(a, student), 'PUT', {}, 403)
     await person.request(member(a, student), 'DELETE', undefined, 403)
     await person.request('/groups/' + a.id, 'DELETE', undefined, 403)
@@ -290,12 +318,30 @@ test('additional groups are independent of identity, enrollment and live Android
     assert.deepEqual(await joined(user), ['A', 'B'])
   }
   assert.deepEqual(await snapshot(), before)
-  await learner.request(report, 'GET', undefined, 403)
+  assert.deepEqual(await learner.request('/group-access'), grant)
+  assert.equal(await learner.request(report), await teacher.request(report))
+  await learner.request(outsideReport, 'GET', undefined, 403)
+  await learner.request(`/attendance-tasks/${active.id}/report.html`, 'GET', undefined, 409)
+  await learner.request(`/attendance-tasks/${archived.insertId}/report.html`, 'GET', undefined, 409)
+  const allowed = (await learner.request('/attendance-tasks/authorized-reports')).items
+  assert.ok(allowed.some(task => task.id === taskId))
+  assert.ok(allowed.every(task => ![active.id, outsideTask.id, archived.insertId].includes(task.id)))
+  await learner.request(`/attendance-tasks/${taskId}/records`, 'GET', undefined, 403)
+  const reviews = (await learner.request('/requests/name-review')).items
+  assert.deepEqual(reviews.map(row => row.id), [nameRequest.requestId])
+  assert.ok((await learner.request('/requests')).items.every(row => row.user_id === student.id))
+  await learner.request(reviewPath(selfRequest), 'PATCH', decision, 403)
+  await learner.request(`/requests/${avatarRequest.insertId}`, 'PATCH', decision, 403)
   await learner.request('/users', 'GET', undefined, 403)
   await teacher.request('/users', 'GET', undefined, 403)
   await admin.request(member(a, student), 'DELETE')
   await admin.request(member(a, student), 'DELETE')
   assert.deepEqual(await joined(student), ['B'])
+  await learner.request(report)
+  await learner.request(reviewPath(nameRequest), 'PATCH', decision)
+  assert.equal((await outsider.request('/profile')).profile.name, '同学甲')
+  assert.equal((await db.get('SELECT reviewer_id FROM change_requests WHERE id=?', [nameRequest.requestId])).reviewer_id, student.id)
+  await learner.request(reviewPath(nameRequest), 'PATCH', decision, 409)
   assert.deepEqual(await joined(instructor), ['A', 'B'])
   await admin.request(member(a, instructor), 'DELETE')
   assert.deepEqual(await joined(instructor), ['B'])
@@ -304,11 +350,20 @@ test('additional groups are independent of identity, enrollment and live Android
   await admin.request('/groups/' + a.id, 'DELETE')
   assert.deepEqual(await joined(student), ['B'])
   assert.deepEqual(await snapshot(), before)
+  await configure(b, { review_names: false, attendance_class_ids: [] })
+  await learner.request(report, 'GET', undefined, 403)
+  await learner.request('/requests/name-review', 'GET', undefined, 403)
+  await configure(b)
+  await learner.request(report)
   await learner.request(`/attendance-tasks/${active.id}/check-in`, 'POST', photo(), 201)
   const checkedIn = await snapshot()
   assert.equal(checkedIn.history.items.length, before.history.items.length + 1)
   await admin.request('/groups/' + b.id, 'DELETE')
   assert.deepEqual(await db.all('SELECT * FROM group_members'), [])
+  assert.deepEqual(await db.all('SELECT * FROM group_attendance_exports'), [])
+  await learner.request(report, 'GET', undefined, 403)
+  await learner.request('/requests/name-review', 'GET', undefined, 403)
+  assert.deepEqual((await learner.request('/attendance-tasks/authorized-reports')).items, [])
   assert.deepEqual(await snapshot(), checkedIn)
   assert.equal((await db.get('SELECT status FROM attendance_tasks WHERE id=?', [active.id])).status, 'active')
   await teacher.request(report)
