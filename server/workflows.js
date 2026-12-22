@@ -1,6 +1,7 @@
 import { Router } from 'express'
 import bcrypt from 'bcryptjs'
 import db from './db/db.js'
+import { attendanceExportClasses, canReviewNames } from './group-access.js'
 import { authenticate, roles, id, string, choice, fail, audit, now } from './http.js'
 import { validatePassword, revokeUserSessions } from './auth.js'
 import { recordRequestReview, submitRequest } from './requests.js'
@@ -22,16 +23,37 @@ workflows.get('/requests', async (req, res) => {
   const rows = await db.all(`SELECT r.*,u.username,u.role FROM change_requests r JOIN users u ON u.id=r.user_id${filter} ORDER BY r.id DESC`, req.user.role === 'admin' ? [] : [req.user.id])
   res.json({ items: rows.map((r) => ({ ...r, payload: JSON.parse(r.payload) })) })
 })
-workflows.patch('/requests/:id', roles('admin'), async (req, res) => {
-  const status = choice(req.body.status, ['approved', 'rejected'])
-  const note = string(req.body.note, '审核说明', 500)
-  const requestId = id(req.params.id)
-  const request = await db.get('SELECT user_id FROM change_requests WHERE id=?', [requestId])
-  if (!request) fail(404, '申请不存在')
+workflows.get('/group-access', async (req, res) => {
+  const attendance = await db.all(attendanceExportClasses + ' ORDER BY teaching_class_id', [req.user.id])
+  res.json({
+    review_names: await canReviewNames(req.user.id),
+    attendance_class_ids: attendance.map(row => row.teaching_class_id),
+  })
+})
+workflows.get('/requests/name-review', async (req, res) => {
+  if (!await canReviewNames(req.user.id)) fail(403, '没有姓名审核权限')
+  const rows = await db.all(`SELECT r.*,u.username,u.role FROM change_requests r JOIN users u ON u.id=r.user_id
+    WHERE r.kind='name_change' AND r.status='pending' AND r.user_id<>?
+      AND u.role IN ('student','teacher') AND u.status='active' ORDER BY r.id DESC`, [req.user.id])
+  res.json({ items: rows.map(row => ({ ...row, payload: JSON.parse(row.payload) })) })
+})
+
+workflows.patch('/requests/:id', async (req, res) => {
   const result = await db.transaction(async () => {
+    const delegated = req.user.role !== 'admin'
+    if (delegated && !await canReviewNames(req.user.id)) fail(403, '没有审核权限')
+    const status = choice(req.body.status, ['approved', 'rejected'])
+    const note = string(req.body.note, '审核说明', 500)
+    const requestId = id(req.params.id)
+    const request = await db.get('SELECT user_id FROM change_requests WHERE id=?', [requestId])
+    if (!request) fail(404, '申请不存在')
     const applicant = await db.get('SELECT * FROM users WHERE id=?' + db.lock, [request.user_id])
     const row = await db.get('SELECT * FROM change_requests WHERE id=?' + db.lock, [requestId])
     if (!row) fail(404, '申请不存在')
+    if (delegated && (row.kind !== 'name_change' || row.user_id === req.user.id ||
+        !['student', 'teacher'].includes(applicant.role) || applicant.status !== 'active')) {
+      fail(403, '仅可审核正常学生或教师的他人姓名变更申请')
+    }
     if (row.status !== 'pending') fail(409, '申请已经处理')
     if (row.kind === 'password_reset' && status === 'approved') fail(409, '密码重置申请请在用户管理中重设密码并解禁')
     if (row.kind === 'teacher_registration') {

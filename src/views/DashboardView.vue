@@ -3,6 +3,7 @@ import { computed, onUnmounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import RequestPanel from '@/components/RequestPanel.vue'
+import GroupManagement from '@/components/GroupManagement.vue'
 import UserManagement from '@/components/UserManagement.vue'
 import CourseNotifications from '@/components/CourseNotifications.vue'
 import SiteHeader from '@/components/SiteHeader.vue'
@@ -16,6 +17,8 @@ import { user } from '@/auth.js'
 import api from '@/api.js'
 import { courseClassLabel, dateKey, formatDate, formatTime, roleNames, statusNames } from '@/dashboard.js'
 
+const groupAccount = ref(null)
+const groupAccess = ref(null)
 const route = useRoute(), router = useRouter()
 const loading = ref(false), error = ref(''), saving = ref(false), search = ref('')
 const classes = ref([]), sessions = ref([]), users = ref([]), logs = ref([]), records = ref([]), tasks = ref([])
@@ -25,7 +28,11 @@ const launch = ref(false), launchClass = ref(null), duration = ref(15), lateMinu
 const clock = ref(Date.now()), timer = setInterval(() => { clock.value = Date.now() }, 30000)
 onUnmounted(() => { clearInterval(timer); clearInterval(attendanceTimer); version++ })
 const role = computed(() => user.value?.role)
-const menus = computed(() => [{ id: '', label: '控制面板', symbol: '▦' }, ...(role.value === 'admin' ? [{ id: 'users', label: '用户管理', symbol: '♙' }] : []), { id: 'courses', label: role.value === 'admin' ? '课程管理' : '课程列表', symbol: '▤' }, { id: 'attendance', label: '考勤记录', symbol: '◷' }, { id: 'requests', label: role.value === 'admin' ? '申请审核' : '我的申请', symbol: '✓' }, { id: 'settings', label: '设置', symbol: '⚙' }])
+const delegatedMenus = computed(() => [
+  ...(groupAccess.value?.attendance_class_ids?.length ? [{ id: 'authorized-reports', label: '授权考勤报表', symbol: '▤' }] : []),
+  ...(groupAccess.value?.review_names ? [{ id: 'name-review', label: '姓名审核', symbol: '✓' }] : []),
+])
+const menus = computed(() => [{ id: '', label: '控制面板', symbol: '▦' }, ...(role.value === 'admin' ? [{ id: 'users', label: '用户管理', symbol: '♙' }] : []), { id: 'courses', label: role.value === 'admin' ? '课程管理' : '课程列表', symbol: '▤' }, { id: 'attendance', label: '考勤记录', symbol: '◷' }, { id: 'requests', label: role.value === 'admin' ? '申请审核' : '我的申请', symbol: '✓' }, ...delegatedMenus.value, { id: 'settings', label: '设置', symbol: '⚙' }])
 const section = computed(() => String(route.params.section || ''))
 const pageTitle = computed(() => menus.value.find((m) => m.id === section.value)?.label)
 const navigate = (id = '') => router.push('/dashboard' + (id ? `/${id}` : ''))
@@ -74,7 +81,32 @@ watch(() => user.value?.id, () => {
   editor.value = false; details.value = null; enrollment.value = false; launch.value = false
   if (!user.value) router.replace('/login'); else refresh()
 }, { immediate: true })
-watch(section, () => { search.value = ''; if (!menus.value.some((m) => m.id === section.value)) router.replace('/dashboard') }, { immediate: true })
+let accessRequest = 0
+async function refreshGroupAccess() {
+  const account = user.value
+  const request = ++accessRequest
+  if (!account || account.role === 'admin') {
+    groupAccess.value = {}
+    return
+  }
+  try {
+    const access = await api('/group-access')
+    if (request === accessRequest && user.value?.id === account.id) groupAccess.value = access
+  } catch {
+    if (request === accessRequest) groupAccess.value = {}
+  }
+}
+watch(() => user.value?.id, () => { groupAccess.value = null })
+watch(user, refreshGroupAccess, { immediate: true })
+watch(section, () => { groupAccount.value = null; search.value = '' })
+watch([section, menus], () => {
+  const delegatedPage = ['authorized-reports', 'name-review'].includes(section.value)
+  if (delegatedPage && !groupAccess.value) return
+  if (!menus.value.some(m => m.id === section.value)) router.replace('/dashboard')
+}, { immediate: true })
+async function refreshDashboard() {
+  await Promise.all([refresh(), refreshGroupAccess()])
+}
 async function execute(fn, message) {
   if (saving.value) return false
   saving.value = true
@@ -121,7 +153,7 @@ async function createTask() {
         <div class="sidebar-caption">SAM-LAB CLASSROOM<br><span>让每一堂课井然有序</span></div>
       </aside>
       <main v-loading="loading" class="dashboard-main">
-        <div class="page-heading"><div><el-breadcrumb separator="/"><el-breadcrumb-item>{{ roleNames[role] }}工作台</el-breadcrumb-item><el-breadcrumb-item>{{ pageTitle }}</el-breadcrumb-item></el-breadcrumb><h1>{{ pageTitle }}</h1><p>{{ formatDate(clock) }}</p></div><div class="heading-actions"><el-button :loading="loading" @click="refresh">刷新</el-button><el-button v-if="role === 'teacher'" type="primary" @click="edit()">＋ 添加课程</el-button></div></div>
+        <div class="page-heading"><div><el-breadcrumb separator="/"><el-breadcrumb-item>{{ roleNames[role] }}工作台</el-breadcrumb-item><el-breadcrumb-item>{{ pageTitle }}</el-breadcrumb-item></el-breadcrumb><h1>{{ pageTitle }}</h1><p>{{ formatDate(clock) }}</p></div><div class="heading-actions"><el-button :loading="loading" @click="refreshDashboard">刷新</el-button><el-button v-if="role === 'teacher'" type="primary" @click="edit()">＋ 添加课程</el-button></div></div>
         <el-alert v-if="error" :title="error" type="error" show-icon :closable="false" class="section-gap"><template #default><el-button link type="primary" @click="refresh">重新加载</el-button></template></el-alert>
         <template v-if="!section">
           <template v-if="role === 'admin'">
@@ -141,11 +173,13 @@ async function createTask() {
           <el-card v-if="role === 'admin'" shadow="never" class="section-gap"><template #header><h2>最近系统活动</h2></template><el-table :data="logs" empty-text="暂无操作记录"><el-table-column prop="action" label="操作" /><el-table-column prop="resource_type" label="资源" /><el-table-column prop="actor_id" label="操作人 ID" width="110" /><el-table-column label="时间"><template #default="{ row }">{{ dateKey(row.created_at) }} {{ formatTime(row.created_at) }}</template></el-table-column></el-table></el-card>
           <el-card v-if="role === 'teacher'" shadow="never" class="section-gap"><template #header><h2>今日课程安排</h2></template><el-table :data="today" empty-text="今天暂无课次"><el-table-column label="课程"><template #default="{ row }">{{ courseFor(row.teaching_class_id)?.course_name }}</template></el-table-column><el-table-column label="时间"><template #default="{ row }">{{ formatTime(row.start_at) }}–{{ formatTime(row.end_at) }}</template></el-table-column><el-table-column prop="location" label="地点" /><el-table-column label="操作"><template #default="{ row }"><el-button link type="primary" @click="details = courseFor(row.teaching_class_id)">查看 / 调课</el-button></template></el-table-column></el-table></el-card>
         </template>
-        <el-card v-if="section === 'users' && role === 'admin'" shadow="never"><template #header><div class="section-heading"><h2>账户列表</h2><el-input v-model="search" class="search-input" placeholder="搜索账号" clearable /></div></template><el-table :data="shownUsers" empty-text="暂无用户"><el-table-column prop="username" label="账号" /><el-table-column label="角色"><template #default="{ row }">{{ roleNames[row.role] }}</template></el-table-column><el-table-column label="状态"><template #default="{ row }"><el-tag :type="row.status === 'active' ? 'success' : 'warning'">{{ statusNames[row.status] }}</el-tag></template></el-table-column><el-table-column label="操作"><template #default="{ row }"><el-button
-          v-if="row.role !== 'admin' && row.status !== 'pending'" link
+        <el-card v-if="section === 'users' && role === 'admin'" shadow="never"><template #header><div class="section-heading"><h2>账户列表</h2><el-input v-model="search" class="search-input" placeholder="搜索账号" clearable /></div></template><el-table :data="shownUsers" empty-text="暂无用户"><el-table-column prop="username" label="账号" /><el-table-column label="角色"><template #default="{ row }">{{ roleNames[row.role] }}</template></el-table-column><el-table-column label="状态"><template #default="{ row }"><el-tag :type="row.status === 'active' ? 'success' : 'warning'">{{ statusNames[row.status] }}</el-tag></template></el-table-column><el-table-column label="操作" min-width="150"><template #default="{ row }">
+          <el-button link type="primary" @click="groupAccount = row">附加组</el-button>
+          <el-button v-if="row.role !== 'admin' && row.status !== 'pending'" link
           :type="row.status === 'active' ? 'danger' : 'primary'" :disabled="saving"
           @click="changeAccountStatus(row, row.status === 'active' ? 'disabled' : 'active')"
         >{{ row.status === 'active' ? '停用' : '启用' }}</el-button></template></el-table-column></el-table></el-card>
+        <GroupManagement v-if="role === 'admin' && groupAccount" :account="groupAccount" :classes="classes" @close="groupAccount = null" />
         <template v-if="section === 'courses'">
           <div class="section-heading">
             <h2>{{ role === 'student' ? '我的课程' : '教学班与课程安排' }}</h2>
@@ -166,6 +200,10 @@ async function createTask() {
           v-if="section === 'requests'" :admin="role === 'admin'"
           :requests="role === 'admin' ? requests : null" @changed="refresh"
         />
+        <AttendancePanel v-if="section === 'authorized-reports' && groupAccess?.attendance_class_ids?.length"
+          :key="groupAccess.attendance_class_ids.join(',')" :role="role" export-only />
+        <RequestPanel v-if="section === 'name-review' && groupAccess?.review_names"
+          name-review title="姓名审核" @changed="refreshGroupAccess" />
         <UserManagement v-if="section === 'users' && role === 'admin'" :accounts="users" @changed="refresh" />
         <CourseNotifications v-if="role === 'student'" :key="user.id" @changed="refresh" />
         <AccountSettings v-if="section === 'settings'" />

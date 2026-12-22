@@ -1,5 +1,6 @@
 import { Router } from 'express'
 import db from './db/db.js'
+import { attendanceExportClasses } from './group-access.js'
 import { renderAttendanceReport } from './attendance-report.js'
 import { notifyClass } from './requests.js'
 import { queueAttendancePush } from './push.js'
@@ -199,8 +200,28 @@ business.get('/attendance-tasks/:id/records', attendanceReader, async (req, res)
   for (const row of items) { row.task_id = task.id; counts[row.status] = (counts[row.status] || 0) + 1 }
   res.json({ items, total: items.length, counts })
 })
-business.get('/attendance-tasks/:id/report.html', attendanceReader, async (req, res) => {
-  const task = await taskForTeacher(req, req.params.id)
+business.get('/attendance-tasks/authorized-reports', async (req, res) => {
+  const items = await db.all(`SELECT a.id,a.start_at,a.status,a.end_reason,c.name AS class_name,k.course_name
+    FROM attendance_tasks a JOIN teaching_classes c ON c.id=a.teaching_class_id
+    JOIN courses k ON k.id=c.course_id
+    WHERE a.status='ended' AND a.end_reason='completed'
+      AND a.teaching_class_id IN (${attendanceExportClasses})
+    ORDER BY a.id DESC`, [req.user.id])
+  res.json({ items })
+})
+
+business.get('/attendance-tasks/:id/report.html', async (req, res) => {
+  const task = await db.get(`SELECT a.*,t.user_id AS teacher_user_id,
+    a.teaching_class_id IN (${attendanceExportClasses}) AS group_granted
+    FROM attendance_tasks a JOIN teaching_classes c ON c.id=a.teaching_class_id
+    JOIN teachers t ON t.id=c.teacher_id WHERE a.id=?`, [req.user.id, id(req.params.id)])
+  if (!task) {
+    if (req.user.role === 'student') fail(403, '没有考勤导出权限')
+    fail(404, '考勤任务不存在')
+  }
+  const defaultAccess = req.user.role === 'admin' ||
+    (req.user.role === 'teacher' && task.teacher_user_id === req.user.id)
+  if (!defaultAccess && !task.group_granted) fail(403, '没有该教学班的考勤导出权限')
   requireEnded(task)
   if (task.end_reason !== 'completed') {
     if (task.end_reason === 'archived') fail(409, '该考勤因教学班归档中止，无法导出正式 HTML 报告', 'ATTENDANCE_ARCHIVED')

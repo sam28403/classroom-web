@@ -3,7 +3,7 @@ import { computed, ref, onMounted, onUnmounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import api, { downloadFile } from '@/api.js'
 import { dateKey, formatTime, statusNames } from '@/dashboard.js'
-const props = defineProps({ role: String, tasks: Array, records: Array })
+const props = defineProps({ role: String, tasks: Array, records: Array, exportOnly: Boolean })
 const emit = defineEmits(['refresh'])
 const selected = ref(null), rows = ref([]), busy = ref(false), loading = ref(false), error = ref('')
 const manual = ref(false), members = ref([]), student = ref(null), status = ref('present'), reason = ref('')
@@ -11,7 +11,8 @@ const reviewRow = ref(null)
 const manualTask = ref(null), refreshing = ref(false), exporting = ref(null)
 const exportingCsv = ref(false)
 const adminTasks = ref([]), adminLoading = ref(false), adminError = ref('')
-const visibleTasks = computed(() => props.role === 'admin' ? adminTasks.value : props.tasks)
+const loadsTasks = computed(() => props.exportOnly || props.role === 'admin')
+const visibleTasks = computed(() => loadsTasks.value ? adminTasks.value : props.tasks)
 const search = ref(''), filter = ref(''), updatedAt = ref(null)
 const filteredRows = computed(() => rows.value.filter(row => (!filter.value || row.status === filter.value || (filter.value === 'present' && row.status === 'manual'))
   && `${row.name} ${row.student_no}`.includes(search.value.trim())))
@@ -36,12 +37,12 @@ async function loadAdminTasks() {
   if (adminLoading.value) return
   adminLoading.value = true
   adminError.value = ''
-  try { adminTasks.value = (await api('/attendance-tasks')).items }
+  try { adminTasks.value = (await api(props.exportOnly ? '/attendance-tasks/authorized-reports' : '/attendance-tasks')).items }
   catch (e) { adminError.value = e.message }
   finally { adminLoading.value = false }
 }
 onMounted(() => {
-  if (props.role === 'admin') { loadAdminTasks(); return }
+  if (loadsTasks.value) { loadAdminTasks(); return }
   if (props.role !== 'teacher') return
   timer = setInterval(() => {
     if (!document.hidden && selected.value && live.value && !busy.value && !refreshing.value && !manual.value) view(selected.value, true)
@@ -127,12 +128,12 @@ async function save() {
 </script>
 <template>
   <el-card shadow="never">
-    <template #header><h2>{{ role === 'student' ? '个人考勤记录' : role === 'admin' ? '已结束考勤' : '考勤任务' }}</h2></template>
-    <div v-if="role === 'admin'" class="admin-attendance-actions">
+    <template #header><h2>{{ exportOnly ? '授权考勤报表' : role === 'student' ? '个人考勤记录' : role === 'admin' ? '已结束考勤' : '考勤任务' }}</h2></template>
+    <div v-if="loadsTasks" class="admin-attendance-actions">
       <el-button :loading="adminLoading" @click="loadAdminTasks">刷新考勤</el-button>
       <el-alert v-if="adminError" :title="`加载考勤失败：${adminError}`" type="error" :closable="false" show-icon />
     </div>
-    <el-table v-if="role !== 'student'" v-loading="adminLoading" :data="visibleTasks" :empty-text="role === 'admin' ? '暂无已结束考勤' : '尚未发起考勤'">
+    <el-table v-if="exportOnly || role !== 'student'" v-loading="adminLoading" :data="visibleTasks" :empty-text="exportOnly ? '暂无可导出的考勤' : role === 'admin' ? '暂无已结束考勤' : '尚未发起考勤'">
       <el-table-column prop="course_name" label="课程" min-width="140" />
       <el-table-column prop="class_name" label="教学班" min-width="120" />
       <el-table-column label="开始时间" min-width="160">
@@ -143,13 +144,13 @@ async function save() {
       </el-table-column>
       <el-table-column label="操作" min-width="190">
         <template #default="{ row }">
-          <el-button link type="primary" @click="view(row)">{{ role === 'teacher' ? '记录 / 复核' : '查看记录' }}</el-button>
+          <el-button v-if="!exportOnly" link type="primary" @click="view(row)">{{ role === 'teacher' ? '记录 / 复核' : '查看记录' }}</el-button>
           <el-button v-if="row.status === 'ended' && row.end_reason === 'completed'" link type="primary" :disabled="exporting !== null" :loading="exporting === row.id" @click="exportReport(row)">导出 HTML</el-button>
-          <el-button v-else-if="role === 'teacher' && row.status !== 'ended'" link type="danger" :disabled="busy" @click="end(row)">结束</el-button>
+          <el-button v-else-if="!exportOnly && role === 'teacher' && row.status !== 'ended'" link type="danger" :disabled="busy" @click="end(row)">结束</el-button>
         </template>
       </el-table-column>
     </el-table>
-    <el-table v-if="role === 'student'" :data="records" empty-text="暂无考勤记录">
+    <el-table v-if="!exportOnly && role === 'student'" :data="records" empty-text="暂无考勤记录">
       <el-table-column prop="name" label="教学班" />
       <el-table-column label="状态"><template #default="{ row }"><el-tag :type="row.status === 'absent' ? 'danger' : ['late','exception'].includes(row.status) ? 'warning' : ['present','manual'].includes(row.status) ? 'success' : 'info'">{{ statusNames[row.status] }}</el-tag></template></el-table-column>
       <el-table-column label="记录时间"><template #default="{ row }">{{ row.checked_at ? dateKey(row.checked_at) + ' ' + formatTime(row.checked_at) : '—' }}</template></el-table-column>

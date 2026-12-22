@@ -2,6 +2,12 @@ export function schema(mysql) {
   const id = mysql ? 'INTEGER PRIMARY KEY AUTO_INCREMENT' : 'INTEGER PRIMARY KEY AUTOINCREMENT'
   const statements = [
     `CREATE TABLE IF NOT EXISTS users (id ${id}, username VARCHAR(24) UNIQUE NOT NULL, password_hash VARCHAR(255) NOT NULL, role VARCHAR(16) NOT NULL DEFAULT 'student', status VARCHAR(16) NOT NULL DEFAULT 'active', avatar TEXT, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP)`,
+    `CREATE TABLE IF NOT EXISTS additional_groups (id ${id}, name VARCHAR(50) NOT NULL UNIQUE, review_names INTEGER NOT NULL DEFAULT 0)`,
+    `CREATE TABLE IF NOT EXISTS group_members (
+      group_id INTEGER NOT NULL, user_id INTEGER NOT NULL, PRIMARY KEY(group_id,user_id),
+      FOREIGN KEY(group_id) REFERENCES additional_groups(id) ON DELETE CASCADE,
+      FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE
+    )`,
     `CREATE TABLE IF NOT EXISTS change_requests (id ${id}, user_id INTEGER NOT NULL, kind VARCHAR(32) NOT NULL, target_id INTEGER NOT NULL DEFAULT 0, payload TEXT NOT NULL, status VARCHAR(16) NOT NULL DEFAULT 'pending', review_note VARCHAR(500), reviewer_id INTEGER, created_at VARCHAR(30) NOT NULL, reviewed_at VARCHAR(30), FOREIGN KEY(user_id) REFERENCES users(id))`,
     `CREATE TABLE IF NOT EXISTS avatar_images (id ${id}, user_id INTEGER NOT NULL, mime_type VARCHAR(20) NOT NULL, image_data ${mysql ? 'LONGBLOB' : 'BLOB'} NOT NULL, FOREIGN KEY(user_id) REFERENCES users(id))`,
     `CREATE TABLE IF NOT EXISTS notifications (id ${id}, user_id INTEGER NOT NULL, message TEXT NOT NULL, created_at VARCHAR(30) NOT NULL, closed_at VARCHAR(30), FOREIGN KEY(user_id) REFERENCES users(id))`,
@@ -9,6 +15,11 @@ export function schema(mysql) {
     `CREATE TABLE IF NOT EXISTS teachers (id ${id}, user_id INTEGER NOT NULL UNIQUE, teacher_no VARCHAR(64) NOT NULL UNIQUE, name VARCHAR(80) NOT NULL, FOREIGN KEY(user_id) REFERENCES users(id))`,
     `CREATE TABLE IF NOT EXISTS courses (id ${id}, course_code VARCHAR(64) NOT NULL UNIQUE, course_name VARCHAR(100) NOT NULL, credit REAL NOT NULL DEFAULT 0 CHECK(credit >= 0), status VARCHAR(16) NOT NULL DEFAULT 'active')`,
     `CREATE TABLE IF NOT EXISTS teaching_classes (id ${id}, course_id INTEGER NOT NULL, teacher_id INTEGER NOT NULL, term VARCHAR(64) NOT NULL, name VARCHAR(100) NOT NULL, status VARCHAR(16) NOT NULL DEFAULT 'active', FOREIGN KEY(course_id) REFERENCES courses(id), FOREIGN KEY(teacher_id) REFERENCES teachers(id))`,
+    `CREATE TABLE IF NOT EXISTS group_attendance_exports (
+      group_id INTEGER NOT NULL, teaching_class_id INTEGER NOT NULL, PRIMARY KEY(group_id,teaching_class_id),
+      FOREIGN KEY(group_id) REFERENCES additional_groups(id) ON DELETE CASCADE,
+      FOREIGN KEY(teaching_class_id) REFERENCES teaching_classes(id) ON DELETE CASCADE
+    )`,
     `CREATE TABLE IF NOT EXISTS enrollments (id ${id}, teaching_class_id INTEGER NOT NULL, student_id INTEGER NOT NULL, status VARCHAR(16) NOT NULL DEFAULT 'active', UNIQUE(teaching_class_id,student_id), FOREIGN KEY(teaching_class_id) REFERENCES teaching_classes(id), FOREIGN KEY(student_id) REFERENCES students(id))`,
     `CREATE TABLE IF NOT EXISTS course_plans (teaching_class_id INTEGER PRIMARY KEY, english_name VARCHAR(100) NOT NULL, schedule TEXT NOT NULL, FOREIGN KEY(teaching_class_id) REFERENCES teaching_classes(id))`,
     `CREATE TABLE IF NOT EXISTS course_sessions (id ${id}, teaching_class_id INTEGER NOT NULL, start_at VARCHAR(30) NOT NULL, end_at VARCHAR(30) NOT NULL, location VARCHAR(100) NOT NULL, original_start VARCHAR(30) NOT NULL, change_reason VARCHAR(500), FOREIGN KEY(teaching_class_id) REFERENCES teaching_classes(id))`,
