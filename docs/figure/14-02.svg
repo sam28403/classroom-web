@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="480" viewBox="0 0 1600 480">
+<title>附加组与账号、教学班的多对多关系</title>
+<rect width="100%" height="100%" fill="white"/>
+<g stroke="#244563" stroke-width="3" fill="#f4f8fc">
+<path d="M160 240 L800 240"/>
+<text x="343" y="220" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-weight="700" font-size="30" fill="#172f47" stroke="none">M</text>
+<text x="617" y="220" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-weight="700" font-size="30" fill="#172f47" stroke="none">N</text>
+<polygon points="480,155 594,240 480,325 366,240" fill="#fff4e3"/>
+<text x="480" y="250" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-weight="700" font-size="30" fill="#172f47" stroke="none">加入</text>
+<path d="M800 240 L1440 240"/>
+<text x="983" y="220" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-weight="700" font-size="30" fill="#172f47" stroke="none">M</text>
+<text x="1257" y="220" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-weight="700" font-size="30" fill="#172f47" stroke="none">N</text>
+<polygon points="1120,155 1234,240 1120,325 1006,240" fill="#fff4e3"/>
+<text x="1120" y="250" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-weight="700" font-size="30" fill="#172f47" stroke="none">授权导出</text>
+<rect x="27.0" y="185.0" width="266" height="110"/>
+<text x="160" y="250" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-weight="700" font-size="30" fill="#172f47" stroke="none">账号</text>
+<rect x="667.0" y="185.0" width="266" height="110"/>
+<text x="800" y="250" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-weight="700" font-size="30" fill="#172f47" stroke="none">附加组</text>
+<rect x="1307.0" y="185.0" width="266" height="110"/>
+<text x="1440" y="250" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-weight="700" font-size="30" fill="#172f47" stroke="none">教学班</text>
+<path d="M160 66 L160 185"/>
+<ellipse cx="160" cy="66" rx="148" ry="56" fill="white"/>
+<text x="160" y="76" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-weight="400" font-size="30" fill="#172f47" stroke="none">账号编号</text>
+<path d="M620 66 L800 185"/>
+<ellipse cx="620" cy="66" rx="148" ry="56" fill="white"/>
+<text x="620" y="76" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-weight="400" font-size="30" fill="#172f47" stroke="none">组编号</text>
+<path d="M980 66 L800 185"/>
+<ellipse cx="980" cy="66" rx="148" ry="56" fill="white"/>
+<text x="980" y="76" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-weight="400" font-size="30" fill="#172f47" stroke="none">组名</text>
+<path d="M800 408 L800 295"/>
+<ellipse cx="800" cy="408" rx="148" ry="56" fill="white"/>
+<text x="800" y="418" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-weight="400" font-size="30" fill="#172f47" stroke="none">姓名审核开关</text>
+<path d="M1440 66 L1440 185"/>
+<ellipse cx="1440" cy="66" rx="148" ry="56" fill="white"/>
+<text x="1440" y="76" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-weight="400" font-size="30" fill="#172f47" stroke="none">教学班编号</text>
+</g>
+</svg>

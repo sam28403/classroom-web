@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="540" viewBox="0 0 1600 540">
+<title>附加组的成员关系和教学班授权</title>
+<rect width="100%" height="100%" fill="white"/>
+<g stroke="#244563" stroke-width="3" fill="#f4f8fc">
+<rect x="15.0" y="23.0" width="390" height="154"/>
+<path d="M15 100 L405 100"/>
+<text x="210" y="71" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-weight="700" font-size="30" fill="#172f47" stroke="none">User</text>
+<text x="210" y="147" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-weight="400" font-size="30" fill="#172f47" stroke="none">id, role, status</text>
+<rect x="565.0" y="23.0" width="470" height="154"/>
+<path d="M565 100 L1035 100"/>
+<text x="800" y="71" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-weight="700" font-size="30" fill="#172f47" stroke="none">AdditionalGroup</text>
+<text x="800" y="147" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-weight="400" font-size="30" fill="#172f47" stroke="none">id, name, review_names</text>
+<rect x="1195.0" y="23.0" width="390" height="154"/>
+<path d="M1195 100 L1585 100"/>
+<text x="1390" y="71" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-weight="700" font-size="30" fill="#172f47" stroke="none">TeachingClass</text>
+<text x="1390" y="147" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-weight="400" font-size="30" fill="#172f47" stroke="none">id, course_id</text>
+<rect x="265.0" y="335.0" width="470" height="154"/>
+<path d="M265 412 L735 412"/>
+<text x="500" y="383" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-weight="700" font-size="30" fill="#172f47" stroke="none">GroupMember</text>
+<text x="500" y="459" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-weight="400" font-size="30" fill="#172f47" stroke="none">group_id, user_id</text>
+<rect x="865.0" y="335.0" width="470" height="154"/>
+<path d="M865 412 L1335 412"/>
+<text x="1100" y="383" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-weight="700" font-size="30" fill="#172f47" stroke="none">GroupAttendanceExport</text>
+<text x="1100" y="459" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-weight="400" font-size="30" fill="#172f47" stroke="none">group_id, teaching_class_id</text>
+<path d="M210 177 L340 335"/>
+<text x="260" y="217" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-weight="400" font-size="30" fill="#172f47" stroke="none">1</text>
+<text x="398" y="310" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-weight="400" font-size="30" fill="#172f47" stroke="none">0..*</text>
+<path d="M685 177 L600 335"/>
+<text x="735" y="217" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-weight="400" font-size="30" fill="#172f47" stroke="none">1</text>
+<text x="658" y="310" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-weight="400" font-size="30" fill="#172f47" stroke="none">0..*</text>
+<path d="M915 177 L1000 335"/>
+<text x="965" y="217" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-weight="400" font-size="30" fill="#172f47" stroke="none">1</text>
+<text x="1058" y="310" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-weight="400" font-size="30" fill="#172f47" stroke="none">0..*</text>
+<path d="M1390 177 L1260 335"/>
+<text x="1440" y="217" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-weight="400" font-size="30" fill="#172f47" stroke="none">1</text>
+<text x="1318" y="310" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-weight="400" font-size="30" fill="#172f47" stroke="none">0..*</text>
+</g>
+</svg>

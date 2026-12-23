@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="560" viewBox="0 0 1600 560">
+<title>课程环境构件图</title>
+<rect width="100%" height="100%" fill="white"/>
+<g stroke="#244563" stroke-width="3" fill="#f4f8fc">
+<rect x="15.0" y="55.0" width="400" height="170"/>
+<text x="215" y="98" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-weight="400" font-size="24" fill="#172f47" stroke="none">«component»</text>
+<text x="215" y="150" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-weight="700" font-size="29" fill="#172f47" stroke="none">Web 前端</text>
+<text x="215" y="199" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-weight="400" font-size="25" fill="#172f47" stroke="none">Vue 3 / Vite</text>
+<rect x="15.0" y="338.0" width="400" height="170"/>
+<text x="215" y="381" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-weight="400" font-size="24" fill="#172f47" stroke="none">«component»</text>
+<text x="215" y="433" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-weight="700" font-size="29" fill="#172f47" stroke="none">Android 客户端</text>
+<text x="215" y="482" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-weight="400" font-size="25" fill="#172f47" stroke="none">Classroom APK</text>
+<rect x="590.0" y="190.0" width="400" height="170"/>
+<text x="790" y="233" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-weight="400" font-size="24" fill="#172f47" stroke="none">«component»</text>
+<text x="790" y="285" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-weight="700" font-size="29" fill="#172f47" stroke="none">业务 API</text>
+<text x="790" y="334" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-weight="400" font-size="25" fill="#172f47" stroke="none">Node.js / Express</text>
+<rect x="1170.0" y="55.0" width="400" height="170"/>
+<text x="1370" y="98" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-weight="400" font-size="24" fill="#172f47" stroke="none">«component»</text>
+<text x="1370" y="150" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-weight="700" font-size="29" fill="#172f47" stroke="none">数据访问模块</text>
+<text x="1370" y="199" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-weight="400" font-size="25" fill="#172f47" stroke="none">better-sqlite3 / SQLite</text>
+<rect x="1170.0" y="338.0" width="400" height="170"/>
+<text x="1370" y="381" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-weight="400" font-size="24" fill="#172f47" stroke="none">«component»</text>
+<text x="1370" y="433" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-weight="700" font-size="29" fill="#172f47" stroke="none">人脸服务</text>
+<text x="1370" y="482" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-weight="400" font-size="25" fill="#172f47" stroke="none">CompreFace</text>
+<path d="M415 140 H495 V220 H590 M990 220 H1080 V140 H1170" fill="none" stroke-dasharray="10 6"/>
+<path d="M574 210 L590 220"/>
+<path d="M574 230 L590 220"/>
+<path d="M1154 130 L1170 140"/>
+<path d="M1154 150 L1170 140"/>
+<path d="M415 423 H495 V340 H590 M990 340 H1080 V423 H1170" fill="none" stroke-dasharray="10 6"/>
+<path d="M574 330 L590 340"/>
+<path d="M574 350 L590 340"/>
+<path d="M1154 413 L1170 423"/>
+<path d="M1154 433 L1170 423"/>
+<text x="497" y="114" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-weight="400" font-size="25" fill="#172f47" stroke="none">HTTP</text>
+<text x="497" y="483" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-weight="400" font-size="25" fill="#172f47" stroke="none">HTTP</text>
+<text x="1070" y="114" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-weight="400" font-size="25" fill="#172f47" stroke="none">事务调用</text>
+<text x="1070" y="483" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-weight="400" font-size="25" fill="#172f47" stroke="none">REST</text>
+<text x="790" y="422" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-weight="400" font-size="26" fill="#172f47" stroke="none">附加组与权限校验</text>
+</g>
+</svg>

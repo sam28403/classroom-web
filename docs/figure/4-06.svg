@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="850" viewBox="0 0 1800 850">
+<rect width="100%" height="100%" fill="white"/>
+<rect x="3" y="3" width="1793" height="843" rx="0" fill="none" stroke="#203851" stroke-width="4"/>
+<text x="300" y="59.0" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-weight="700" font-size="36" fill="#203851">管理员（Web）</text>
+<text x="900" y="59.0" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-weight="700" font-size="36" fill="#203851">附加组成员（Web）</text>
+<polyline points="600,3 600,846" fill="none" stroke="#203851" stroke-width="4"/>
+<text x="1500" y="59.0" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-weight="700" font-size="36" fill="#203851">业务后端</text>
+<polyline points="1200,3 1200,846" fill="none" stroke="#203851" stroke-width="4"/>
+<polyline points="3,90 1796,90" fill="none" stroke="#203851" stroke-width="4"/>
+<ellipse cx="300.0" cy="140.0" rx="15.0" ry="15.0" fill="#203851" stroke="none" stroke-width="1"/>
+<polyline points="300,155 300,202" fill="none" stroke="#203851" stroke-width="4"/>
+<polygon points="300,202 291.029,181.912 308.971,181.912" fill="#203851" stroke="none" stroke-width="1"/>
+<rect x="46" y="203" width="508" height="114" rx="23" fill="#f5f8fb" stroke="#203851" stroke-width="3"/>
+<text x="300" y="250.0" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-weight="400" font-size="36" fill="#203851">创建附加组，设置姓名审核</text>
+<text x="300" y="296.0" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-weight="400" font-size="36" fill="#203851">或允许导出的教学班</text>
+<polyline points="300,317 300,402" fill="none" stroke="#203851" stroke-width="4"/>
+<polygon points="300,402 291.029,381.912 308.971,381.912" fill="#203851" stroke="none" stroke-width="1"/>
+<rect x="46" y="403" width="508" height="114" rx="23" fill="#f5f8fb" stroke="#203851" stroke-width="3"/>
+<text x="300" y="450.0" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-weight="400" font-size="36" fill="#203851">添加或移除成员</text>
+<text x="300" y="496.0" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-weight="400" font-size="36" fill="#203851">调整权限或删除组</text>
+<polyline points="300,517 300,600" fill="none" stroke="#203851" stroke-width="4"/>
+<polygon points="300,600 291.029,579.912 308.971,579.912" fill="#203851" stroke="none" stroke-width="1"/>
+<rect x="46" y="601" width="508" height="114" rx="23" fill="#f5f8fb" stroke="#203851" stroke-width="3"/>
+<text x="300" y="648.0" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-weight="400" font-size="36" fill="#203851">提交配置，后端保存关系</text>
+<text x="300" y="694.0" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-weight="400" font-size="36" fill="#203851">并记录审计日志</text>
+<polyline points="300,715 300,765" fill="none" stroke="#203851" stroke-width="4"/>
+<polygon points="300,765 291.029,744.912 308.971,744.912" fill="#203851" stroke="none" stroke-width="1"/>
+<ellipse cx="300.0" cy="790.0" rx="15.0" ry="15.0" fill="#203851" stroke="none" stroke-width="1"/>
+<ellipse cx="300.0" cy="790.0" rx="24.0" ry="24.0" fill="none" stroke="#203851" stroke-width="3"/>
+<ellipse cx="900.0" cy="140.0" rx="15.0" ry="15.0" fill="#203851" stroke="none" stroke-width="1"/>
+<polyline points="900,155 900,202" fill="none" stroke="#203851" stroke-width="4"/>
+<polygon points="900,202 891.029,181.912 908.971,181.912" fill="#203851" stroke="none" stroke-width="1"/>
+<rect x="646" y="203" width="508" height="114" rx="23" fill="#f5f8fb" stroke="#203851" stroke-width="3"/>
+<text x="900" y="250.0" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-weight="400" font-size="36" fill="#203851">选择待审的姓名申请</text>
+<text x="900" y="296.0" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-weight="400" font-size="36" fill="#203851">或授权班级的考勤报告</text>
+<polyline points="1154,260 1246,260" fill="none" stroke="#203851" stroke-width="4"/>
+<polygon points="1246,260 1225.91,268.971 1225.91,251.029" fill="#203851" stroke="none" stroke-width="1"/>
+<rect x="1246" y="203" width="508" height="114" rx="23" fill="#f5f8fb" stroke="#203851" stroke-width="3"/>
+<text x="1500" y="250.0" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-weight="400" font-size="36" fill="#203851">合并各组授权，核对申请人</text>
+<text x="1500" y="296.0" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-weight="400" font-size="36" fill="#203851">或教学班及任务状态</text>
+<polyline points="1500,317 1500,393" fill="none" stroke="#203851" stroke-width="4"/>
+<polygon points="1500,393 1491.03,372.912 1508.97,372.912" fill="#203851" stroke="none" stroke-width="1"/>
+<polygon points="1500,393 1547,440 1500,487 1453,440" fill="white" stroke="#203851" stroke-width="4"/>
+<polyline points="1453,440 1154,440" fill="none" stroke="#203851" stroke-width="4"/>
+<polygon points="1154,440 1174.09,431.029 1174.09,448.971" fill="#203851" stroke="none" stroke-width="1"/>
+<text x="1290" y="417.0" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-weight="400" font-size="36" fill="#203851">[不满足]</text>
+<rect x="646" y="383" width="508" height="114" rx="23" fill="#f5f8fb" stroke="#203851" stroke-width="3"/>
+<text x="900" y="430.0" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-weight="400" font-size="36" fill="#203851">显示拒绝原因</text>
+<text x="900" y="476.0" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-weight="400" font-size="36" fill="#203851">不修改申请或生成报告</text>
+<polyline points="900,497 900,570" fill="none" stroke="#203851" stroke-width="4"/>
+<polygon points="900,570 891.029,549.912 908.971,549.912" fill="#203851" stroke="none" stroke-width="1"/>
+<ellipse cx="900.0" cy="595.0" rx="15.0" ry="15.0" fill="#203851" stroke="none" stroke-width="1"/>
+<ellipse cx="900.0" cy="595.0" rx="24.0" ry="24.0" fill="none" stroke="#203851" stroke-width="3"/>
+<polyline points="1500,487 1500,600" fill="none" stroke="#203851" stroke-width="4"/>
+<polygon points="1500,600 1491.03,579.912 1508.97,579.912" fill="#203851" stroke="none" stroke-width="1"/>
+<text x="1600" y="560.0" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-weight="400" font-size="36" fill="#203851">[满足]</text>
+<rect x="1246" y="601" width="508" height="114" rx="23" fill="#f5f8fb" stroke="#203851" stroke-width="3"/>
+<text x="1500" y="648.0" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-weight="400" font-size="36" fill="#203851">保存审核结果或生成 HTML</text>
+<text x="1500" y="694.0" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-weight="400" font-size="36" fill="#203851">记录操作日志</text>
+<polyline points="1500,715 1500,765" fill="none" stroke="#203851" stroke-width="4"/>
+<polygon points="1500,765 1491.03,744.912 1508.97,744.912" fill="#203851" stroke="none" stroke-width="1"/>
+<ellipse cx="1500.0" cy="790.0" rx="15.0" ry="15.0" fill="#203851" stroke="none" stroke-width="1"/>
+<ellipse cx="1500.0" cy="790.0" rx="24.0" ry="24.0" fill="none" stroke="#203851" stroke-width="3"/>
+</svg>

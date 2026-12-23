@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="320" viewBox="0 0 1800 320">
+<rect width="100%" height="100%" fill="white"/>
+<rect x="340" y="6" width="1050" height="308" rx="22" fill="#f5f8fb" stroke="#7291af" stroke-width="3"/>
+<ellipse cx="155.0" cy="79.0" rx="16.0" ry="16.0" fill="none" stroke="#203851" stroke-width="4"/>
+<polyline points="155,95 155,135" fill="none" stroke="#203851" stroke-width="4"/>
+<polyline points="124,113 186,113" fill="none" stroke="#203851" stroke-width="4"/>
+<polyline points="131,161 155,135 179,161" fill="none" stroke="#203851" stroke-width="4"/>
+<text x="155" y="202.0" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-weight="700" font-size="36" fill="#203851">管理员</text>
+<ellipse cx="1595.0" cy="79.0" rx="16.0" ry="16.0" fill="none" stroke="#203851" stroke-width="4"/>
+<polyline points="1595,95 1595,135" fill="none" stroke="#203851" stroke-width="4"/>
+<polyline points="1564,113 1626,113" fill="none" stroke="#203851" stroke-width="4"/>
+<polyline points="1571,161 1595,135 1619,161" fill="none" stroke="#203851" stroke-width="4"/>
+<text x="1595" y="202.0" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-weight="700" font-size="36" fill="#203851">获授权的组成员</text>
+<ellipse cx="600.0" cy="160.0" rx="240.0" ry="69.0" fill="white" stroke="#203851" stroke-width="3"/>
+<text x="600" y="150.0" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-weight="400" font-size="36" fill="#203851">UC-10  管理附加组</text>
+<text x="600" y="196.0" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-weight="400" font-size="36" fill="#203851">配置权限与成员</text>
+<ellipse cx="1130.0" cy="84.0" rx="240.0" ry="69.0" fill="white" stroke="#203851" stroke-width="3"/>
+<text x="1130" y="97.0" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-weight="400" font-size="36" fill="#203851">UC-11  审核他人改名</text>
+<ellipse cx="1130.0" cy="236.0" rx="240.0" ry="69.0" fill="white" stroke="#203851" stroke-width="3"/>
+<text x="1130" y="249.0" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-weight="400" font-size="36" fill="#203851">UC-09  导出单次 HTML</text>
+<polyline points="187,113 278,113 278,160 360,160" fill="none" stroke="#203851" stroke-width="4"/>
+<polyline points="1370,84 1460,84 1460,236 1370,236" fill="none" stroke="#203851" stroke-width="4"/>
+<polyline points="1460,113 1564,113" fill="none" stroke="#203851" stroke-width="4"/>
+</svg>
