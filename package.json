@@ -1,6 +1,6 @@
 {
   "name": "classroom-web",
-  "version": "0.0.0",
+  "version": "261224",
   "private": false,
   "type": "module",
   "scripts": {
@@ -37,7 +37,7 @@
     "@playwright/test": "^1.66.1",
     "@vitejs/plugin-vue": "^6.1.2",
     "npm-run-all2": "^9.1.0",
-    "vite": "8.4.5"
+    "vite": "8.4.6"
   },
   "engines": {
     "node": "^22.18.0 || >=24.12.0"
